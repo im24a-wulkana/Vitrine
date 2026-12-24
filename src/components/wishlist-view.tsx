@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { X } from "lucide-react";
+import { SwipeRow, useDeletableRows } from "@/components/fx/deletable-rows";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +17,7 @@ export function WishlistView({ entries }: { entries: WishlistEntry[] }) {
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const { rows, remove, isLeaving } = useDeletableRows(entries);
   const set = (key: keyof typeof EMPTY, value: string) => setForm((f) => ({ ...f, [key]: value }));
 
   function submit(e: React.FormEvent) {
@@ -32,7 +34,16 @@ export function WishlistView({ entries }: { entries: WishlistEntry[] }) {
       });
       if (!res.ok) return setError(res.error);
       setForm(EMPTY);
+      toast("Added to your wishlist.");
     });
+  }
+
+  async function removeWish(entry: WishlistEntry) {
+    setError(null);
+    const res = await remove(entry, () => deleteWish(entry.id));
+    if (!res.ok) setError(res.error);
+    else toast(`${entry.name} removed.`, () => addWish({ brand: entry.brand, name: entry.name, target_price: entry.target_price === null ? null : Number(entry.target_price), link: entry.link, notes: entry.notes }));
+    return res;
   }
 
   return (
@@ -66,12 +77,12 @@ export function WishlistView({ entries }: { entries: WishlistEntry[] }) {
         <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Add to wishlist"}</Button>
       </form>
 
-      {entries.length === 0 ? (
+      {rows.length === 0 ? (
         <p className="text-muted-foreground">Nothing on your wishlist yet.</p>
       ) : (
-        <ul>
-          {entries.map((entry) => (
-            <li key={entry.id} className="flex items-start gap-3 border-b py-3">
+        <ul tabIndex={-1} aria-label="Wishlist entries" className="outline-none">
+          {rows.map((entry) => (
+            <SwipeRow key={entry.id} leaving={isLeaving(entry.id)} label={`Remove ${entry.name}`} className="items-start py-3" onDelete={() => removeWish(entry)}>
               <div className="min-w-0 flex-1">
                 {entry.brand && <p className="eyebrow">{entry.brand}</p>}
                 <p className="text-sm">
@@ -80,10 +91,7 @@ export function WishlistView({ entries }: { entries: WishlistEntry[] }) {
                 {entry.notes && <p className="mt-1 text-xs text-muted-foreground">{entry.notes}</p>}
               </div>
               {entry.target_price !== null && <span className="num text-sm">{money(entry.target_price)}</span>}
-              <button type="button" aria-label={`Remove ${entry.name}`} disabled={pending} className="grid size-10 place-items-center text-muted-foreground" onClick={() => start(async () => { await deleteWish(entry.id); })}>
-                <X className="size-4" />
-              </button>
-            </li>
+            </SwipeRow>
           ))}
         </ul>
       )}

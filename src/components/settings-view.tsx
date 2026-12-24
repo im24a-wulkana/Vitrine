@@ -2,6 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { X } from "lucide-react";
+import { CheckDraw } from "@/components/fx/check-draw";
+import { FoldRow, useDeletableRows, type Result } from "@/components/fx/deletable-rows";
+import { HoldButton } from "@/components/fx/hold-button";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,7 +16,7 @@ import { clearLocation, deletePlatform, savePlatform, saveSettings, setCity } fr
 import { signOut } from "@/lib/actions/session";
 import { CURRENCIES, type Platform, type UserSettings } from "@/lib/types";
 
-function PlatformRow({ platform }: { platform?: Platform }) {
+function PlatformRow({ platform, leaving = false, onDelete }: { platform?: Platform; leaving?: boolean; onDelete?: () => Promise<Result> }) {
   const [name, setName] = useState(platform?.name ?? "");
   const [percent, setPercent] = useState(platform ? String(platform.fee_percent) : "");
   const [fixed, setFixed] = useState(platform ? String(platform.fee_fixed) : "");
@@ -37,15 +41,16 @@ function PlatformRow({ platform }: { platform?: Platform }) {
   }
 
   return (
-    <li className="border-b py-3">
+    <FoldRow leaving={leaving}>
+      <div className="border-b py-3">
       <form onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem_auto] items-end gap-2">
         <div className="col-span-4 flex items-center gap-2 md:col-span-1">
           <Input aria-label="Platform name" placeholder={platform ? undefined : "New platform"} value={name} onChange={(e) => setName(e.target.value)} />
-          {platform && (
-            <button type="button" aria-label={`Delete ${platform.name}`} disabled={pending} className="grid size-11 shrink-0 place-items-center text-muted-foreground" onClick={() => start(async () => {
-              const res = await deletePlatform(platform.id);
+          {platform && onDelete && (
+            <button type="button" aria-label={`Delete ${platform.name}`} disabled={pending} className="grid size-11 shrink-0 place-items-center text-muted-foreground" onClick={async () => {
+              const res = await onDelete();
               if (!res.ok) setError(res.error);
-            })}>
+            }}>
               <X className="size-4" />
             </button>
           )}
@@ -59,11 +64,12 @@ function PlatformRow({ platform }: { platform?: Platform }) {
           <Input aria-label="Fixed fee" inputMode="decimal" className="num px-2" value={fixed} onChange={(e) => setFixed(e.target.value.replace(",", "."))} />
         </div>
         <Button type="submit" variant="outline" disabled={pending} className="max-md:col-span-2">
-          {platform ? (saved ? "Saved" : "Save") : "Add"}
+          {platform ? (saved ? <><CheckDraw className="size-4" /> Saved</> : "Save") : "Add"}
         </Button>
       </form>
       {error && <p role="alert" className="mt-1 text-sm font-medium">{error}</p>}
-    </li>
+      </div>
+    </FoldRow>
   );
 }
 
@@ -89,9 +95,9 @@ function LocalData() {
       </p>
       {confirming ? (
         <div className="grid grid-cols-2 gap-2">
-          <Button type="button" disabled={pending} onClick={() => reset(confirming === "sample")}>
-            {pending ? "Working…" : confirming === "sample" ? "Replace everything" : "Delete everything"}
-          </Button>
+          <HoldButton disabled={pending} onConfirm={() => reset(confirming === "sample")}>
+            {pending ? "Working…" : confirming === "sample" ? "Hold to replace all" : "Hold to delete all"}
+          </HoldButton>
           <Button type="button" variant="outline" disabled={pending} onClick={() => setConfirming(null)}>Cancel</Button>
         </div>
       ) : (
@@ -155,6 +161,7 @@ export function SettingsView({ settings, platforms, email, pushConfigured, local
   const [currency, setCurrency] = useState(settings.default_currency);
   const [days, setDays] = useState(String(settings.aging_threshold_days));
   const [markdown, setMarkdown] = useState(String(settings.markdown_percent));
+  const { rows, remove, isLeaving } = useDeletableRows(platforms);
   const [goal, setGoal] = useState(settings.monthly_profit_goal_chf === null ? "" : String(settings.monthly_profit_goal_chf));
   const [message, setMessage] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -164,7 +171,8 @@ export function SettingsView({ settings, platforms, email, pushConfigured, local
     setMessage(null);
     start(async () => {
       const res = await saveSettings({ default_currency: currency, aging_threshold_days: Number(days), markdown_percent: Number(markdown), monthly_profit_goal_chf: goal === "" ? null : Number(goal) });
-      setMessage(res.ok ? "Saved." : res.error);
+      if (res.ok) toast("Settings saved.");
+      else setMessage(res.error);
     });
   }
 
@@ -194,7 +202,7 @@ export function SettingsView({ settings, platforms, email, pushConfigured, local
           <Input id="goal" inputMode="decimal" className="num" placeholder="None" value={goal} onChange={(e) => setGoal(e.target.value.replace(",", "."))} />
         </div>
         <p className="text-xs text-muted-foreground">Currency is the default on the add-item form. Profit is always calculated in CHF.</p>
-        {message && <p role="status" className="text-sm">{message}</p>}
+        {message && <p role="alert" className="text-sm font-medium">{message}</p>}
         <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save settings"}</Button>
       </form>
 
@@ -205,7 +213,18 @@ export function SettingsView({ settings, platforms, email, pushConfigured, local
       <section>
         <h2 className="eyebrow border-b pb-2">Platforms and fees</h2>
         <ul>
-          {platforms.map((p) => <PlatformRow key={p.id} platform={p} />)}
+          {rows.map((p) => (
+            <PlatformRow
+              key={p.id}
+              platform={p}
+              leaving={isLeaving(p.id)}
+              onDelete={async () => {
+                const res = await remove(p, () => deletePlatform(p.id));
+                if (res.ok) toast(`${p.name} deleted.`, () => savePlatform({ name: p.name, fee_percent: Number(p.fee_percent), fee_fixed: Number(p.fee_fixed) }));
+                return res;
+              }}
+            />
+          ))}
           <PlatformRow />
         </ul>
         <p className="mt-2 text-xs text-muted-foreground">At 0%, a platform uses its published fees. Enter a rate if yours differs. Either one fills in automatically when you mark an item sold.</p>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BriefcaseBusiness, CalendarDays, Layers, Plus, Shirt } from "lucide-react";
+import { Odometer } from "@/components/fx/odometer";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { BUSINESS_LINKS } from "@/lib/business-links";
 import { cn } from "@/lib/utils";
@@ -32,7 +33,7 @@ export function Nav({ alertCount }: { alertCount: number }) {
             <Link key={t.href} href={t.href} aria-current={isActive(t) ? "page" : undefined} className={cn("flex h-10 items-center gap-3 rounded-lg px-2 text-sm text-muted-foreground hover:text-foreground", isActive(t) && "bg-muted text-foreground")}>
               <t.icon className="size-4" strokeWidth={1.5} />
               {t.label}
-              {t.href === "/dashboard" && alertCount > 0 && <span className="num ml-auto rounded-sm bg-foreground px-1 text-[10px] text-background">{alertCount}</span>}
+              {t.href === "/dashboard" && alertCount > 0 && <span className="num ml-auto rounded-sm bg-foreground px-1 text-[10px] text-background"><Odometer value={alertCount} /></span>}
             </Link>
           ))}
         </nav>
@@ -44,7 +45,7 @@ export function Nav({ alertCount }: { alertCount: number }) {
           ))}
         </nav>
         <div className="mt-auto flex flex-col gap-3">
-          <Link href="/items/new" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg bg-foreground px-3 text-sm font-medium text-background">
+          <Link href="/items/new" className="cta inline-flex h-11 items-center justify-center gap-1.5 rounded-lg bg-foreground px-3 text-sm font-medium text-background">
             <Plus className="size-4" /> Add item
           </Link>
           <ThemeToggle />
@@ -63,7 +64,7 @@ export function Nav({ alertCount }: { alertCount: number }) {
               <Link key={t.href} href={t.href} aria-current={isActive(t) ? "page" : undefined} className={cn("relative flex h-full flex-col items-center justify-center gap-1 text-[11px] text-muted-foreground", isActive(t) && "text-foreground")}>
                 <t.icon className="size-5" strokeWidth={1.5} />
                 {t.label}
-                {t.href === "/dashboard" && alertCount > 0 && <span className="num absolute top-2 left-1/2 ml-2 rounded-sm bg-foreground px-1 text-[10px] text-background">{alertCount}</span>}
+                {t.href === "/dashboard" && alertCount > 0 && <span className="num absolute top-2 left-1/2 ml-2 rounded-sm bg-foreground px-1 text-[10px] text-background"><Odometer value={alertCount} /></span>}
               </Link>
             ),
           )}

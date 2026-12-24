@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, ImagePlus } from "lucide-react";
 import Link from "next/link";
+import { CheckDraw } from "@/components/fx/check-draw";
+import { Odometer } from "@/components/fx/odometer";
 import { AiMark, AiTagSheet } from "@/components/ai-tag-sheet";
 import { CompHint } from "@/components/comp-hint";
 import { CutoutProgress, PhotoTile } from "@/components/photo-tile";
@@ -302,8 +304,8 @@ export function ItemForm({ brands, platforms, defaultCurrency, item, comps = [],
       }}
     >
       {savedCount > 0 && (
-        <p role="status" className="num border border-foreground px-3 py-2 text-sm">
-          {savedCount} saved. Next item.
+        <p role="status" className="num flex items-center gap-2 border border-foreground px-3 py-2 text-sm">
+          <CheckDraw key={savedCount} /> <span><Odometer value={savedCount} /> saved. Next item.</span>
         </p>
       )}
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Glide } from "@/components/fx/glide";
 import { DashboardCharts } from "@/components/charts-client";
 import { BUSINESS_LINKS } from "@/lib/business-links";
 import { localDate, money, moneyWhole, percent, signedMoney } from "@/lib/format";
@@ -68,9 +69,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </Link>
           ))}
         </nav>
-        <nav aria-label="Period" className="flex gap-1.5">
+        <nav aria-label="Period" className="relative flex gap-1.5">
+          <Glide active={period} variant="pill" />
           {PERIODS.map((p) => (
-            <Link key={p.value} href={`/dashboard?period=${p.value}`} className="chip" data-active={period === p.value} aria-current={period === p.value ? "true" : undefined}>
+            <Link key={p.value} href={`/dashboard?period=${p.value}`} className="chip" data-active={period === p.value} data-glide={period === p.value ? "on" : "off"} aria-current={period === p.value ? "true" : undefined}>
               {p.label}
             </Link>
           ))}

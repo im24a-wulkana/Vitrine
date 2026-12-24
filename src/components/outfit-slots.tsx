@@ -3,6 +3,7 @@
 import { useCallback, useEffect } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Photo } from "@/components/fx/photo";
 import type { OutfitPiece } from "@/components/outfit-builder";
 import { imageFitClass, primaryImage } from "@/lib/format";
 import { pieceInSlot, slotFor, SLOTS, type Placement, type Slot } from "@/lib/outfits";
@@ -28,6 +29,11 @@ function SlotRow({ slot, pieces, selectedId, onPick }: { slot: Slot; pieces: Out
   }, [embla, onSelect]);
 
   if (pieces.length === 0) return null;
+  // Neighbours tuck in behind the chosen piece, further ones by a bit more.
+  const depth = (index: number) => {
+    const offset = Math.max(-3, Math.min(3, index - selectedIndex));
+    return { zIndex: 10 - Math.abs(offset), "--offset": offset, "--pull": "-24%" } as React.CSSProperties;
+  };
   const selected = pieces.find((p) => p.id === selectedId);
 
   return (
@@ -39,17 +45,17 @@ function SlotRow({ slot, pieces, selectedId, onPick }: { slot: Slot; pieces: Out
       <div className="relative">
         <div ref={viewport} className="-mx-4 overflow-hidden md:mx-0">
           <div className="flex touch-pan-y">
-            <div className="min-w-0 flex-[0_0_27%] px-1 md:flex-[0_0_20%]">
-              <button type="button" tabIndex={-1} aria-label={`No ${slot.toLowerCase()}`} className={`eyebrow grid aspect-[3/4] w-full place-items-center rounded-lg border border-dashed transition-opacity ${selectedId ? "opacity-40" : ""}`} onClick={() => embla?.scrollTo(0)}>
+            <div className="relative min-w-0 flex-[0_0_27%] px-1 md:flex-[0_0_20%]" style={depth(0)}>
+              <button type="button" tabIndex={-1} aria-label={`No ${slot.toLowerCase()}`} data-current={selectedIndex === 0 || undefined} className="deck-card eyebrow grid aspect-[3/4] w-full place-items-center rounded-lg border border-dashed bg-background" onClick={() => embla?.scrollTo(0)}>
                 None
               </button>
             </div>
             {pieces.map((piece, i) => {
               const image = primaryImage(piece.item_images);
               return (
-                <div key={piece.id} className="min-w-0 flex-[0_0_27%] px-1 md:flex-[0_0_20%]">
-                  <button type="button" tabIndex={-1} aria-label={`${piece.brand} ${piece.name}`} className={`block aspect-[3/4] w-full overflow-hidden rounded-lg bg-muted transition-opacity ${selectedId === piece.id ? "" : "opacity-40"}`} onClick={() => embla?.scrollTo(i + 1)}>
-                    {image && <img src={image} alt="" draggable={false} loading="lazy" className={`size-full ${imageFitClass(piece.item_images)}`} />}
+                <div key={piece.id} className="relative min-w-0 flex-[0_0_27%] px-1 md:flex-[0_0_20%]" style={depth(i + 1)}>
+                  <button type="button" tabIndex={-1} aria-label={`${piece.brand} ${piece.name}`} data-current={selectedIndex === i + 1 || undefined} className="deck-card block aspect-[3/4] w-full overflow-hidden rounded-lg bg-muted" onClick={() => embla?.scrollTo(i + 1)}>
+                    {image && <Photo src={image} alt="" draggable={false} loading="lazy" className={`size-full ${imageFitClass(piece.item_images)}`} />}
                   </button>
                 </div>
               );

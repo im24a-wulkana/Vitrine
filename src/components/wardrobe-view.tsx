@@ -2,6 +2,9 @@
 
 import { useMemo, useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
+import { Odometer } from "@/components/fx/odometer";
+import { Photo } from "@/components/fx/photo";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { bulkSetStatus } from "@/lib/actions/items";
 import { logWear } from "@/lib/actions/wardrobe";
@@ -50,7 +53,8 @@ export function WardrobeView({ items }: { items: WardrobeItem[] }) {
     setError(null);
     start(async () => {
       const res = await bulkSetStatus([id], "in_stock");
-      if (!res.ok) setError(res.error);
+      if (!res.ok) return setError(res.error);
+      toast("Moved to stock.", () => bulkSetStatus([id], "personal"));
     });
   }
 
@@ -65,7 +69,7 @@ export function WardrobeView({ items }: { items: WardrobeItem[] }) {
     <div className="flex flex-col gap-8">
       <header className="flex items-end justify-between gap-4">
         <h1 className="page-title">Wardrobe</h1>
-        <p className="num text-right text-xs text-muted-foreground">{optimistic.length} pieces<br />{totalWears} wears</p>
+        <p className="num text-right text-xs text-muted-foreground">{optimistic.length} pieces<br /><Odometer value={totalWears} /> wears</p>
       </header>
 
       {error && <p role="alert" className="border border-foreground px-3 py-2 text-sm font-medium">{error}</p>}
@@ -102,12 +106,12 @@ export function WardrobeView({ items }: { items: WardrobeItem[] }) {
               <li key={item.id} className="flex min-w-0 flex-col">
                 <Link href={`/items/${item.id}`}>
                   <div className="aspect-[3/4] overflow-hidden rounded-lg bg-muted">
-                    {image ? <img src={image} alt={`${item.brand} ${item.name}`} loading="lazy" className={`size-full ${imageFitClass(item.item_images)}`} /> : <span className="eyebrow grid size-full place-items-center">No photo</span>}
+                    {image ? <Photo src={image} alt={`${item.brand} ${item.name}`} loading="lazy" className={`size-full ${imageFitClass(item.item_images)}`} /> : <span className="eyebrow grid size-full place-items-center">No photo</span>}
                   </div>
                   <p className="eyebrow mt-2 truncate">{item.brand}</p>
                   <p className="truncate text-sm">{item.name}</p>
                   <p className="num text-xs text-muted-foreground">
-                    {item.wears.length} wears · {cpw === null ? "no wears yet" : `${money(cpw)}/wear`}
+                    <Odometer value={item.wears.length} /> wears · {cpw === null ? "no wears yet" : `${money(cpw)}/wear`}
                   </p>
                 </Link>
                 <Button type="button" size="sm" variant={wornToday ? "default" : "outline"} aria-pressed={wornToday} className="mt-2 w-full" onClick={() => tapWorn(item.id)}>

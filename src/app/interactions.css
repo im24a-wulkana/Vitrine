@@ -1,0 +1,518 @@
+/* Micro-interactions. Everything uses the theme's own colours, moves only transforms,
+   opacity or clip-path where it can, and has a calm version for reduced motion below. */
+
+/* 1. Toggle squash ------------------------------------------------------- */
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--muted-foreground);
+  transition: background-color 200ms;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  inset: -11px;
+}
+.switch[aria-checked="true"] {
+  background: var(--foreground);
+}
+.switch:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.switch:active {
+  opacity: 1;
+}
+.switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--background);
+  transition:
+    transform 380ms cubic-bezier(0.34, 1.5, 0.64, 1),
+    width 160ms ease-out;
+}
+.switch[aria-checked="true"] .switch-thumb {
+  transform: translateX(18px);
+}
+.switch:active .switch-thumb {
+  width: 21px;
+}
+.switch[aria-checked="true"]:active .switch-thumb {
+  transform: translateX(13px);
+}
+
+/* 2. Hold to confirm ----------------------------------------------------- */
+.hold {
+  position: relative;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.hold:active {
+  opacity: 1;
+  translate: none;
+}
+.hold-fill {
+  position: absolute;
+  inset: -1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--foreground);
+  color: var(--background);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 200ms ease-out;
+}
+.hold[data-holding] .hold-fill {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 900ms linear;
+}
+
+/* 3. Tab glide ----------------------------------------------------------- */
+.glide {
+  position: absolute;
+  pointer-events: none;
+  background: var(--foreground);
+}
+.glide-line {
+  bottom: 0;
+  height: 2px;
+}
+.glide[data-dir="forward"] {
+  transition:
+    right 180ms ease-out,
+    left 320ms cubic-bezier(0.5, 0, 0.2, 1);
+}
+.glide[data-dir="back"] {
+  transition:
+    left 180ms ease-out,
+    right 320ms cubic-bezier(0.5, 0, 0.2, 1);
+}
+/* Until the marker is measured, the active tab keeps its own underline or fill. */
+[data-glide-ready] > [data-glide] {
+  position: relative;
+  z-index: 1;
+  transition: color 180ms;
+}
+[data-glide-ready] > [data-glide="on"] {
+  border-color: transparent;
+}
+[data-glide-ready="pill"] > [data-glide="on"] {
+  background: transparent;
+  color: var(--background);
+}
+
+/* 4. Skeleton handoff ---------------------------------------------------- */
+.photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.photo:not([data-state="ready"], [data-state="loaded"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--foreground) 9%, transparent) 50%, transparent 70%);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+.photo[data-state="loading"] > img {
+  opacity: 0;
+}
+.photo[data-state="loaded"] > img {
+  animation: photo-in 500ms ease-out;
+}
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes photo-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 5. Origin-aware menu --------------------------------------------------- */
+.menu {
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+}
+.menu[data-state="open"] {
+  animation: menu-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.menu[data-state="closed"] {
+  animation: menu-out 140ms ease-in forwards;
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@keyframes menu-out {
+  to {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+/* 6. Search expand ------------------------------------------------------- */
+.search-box {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  overflow: hidden;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  transition: width 320ms cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.search-box[data-open] {
+  width: 100%;
+}
+.search-box:focus-within {
+  border-color: var(--foreground);
+}
+.search-box > button {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: grid;
+  place-items: center;
+  width: calc(2.75rem - 2px);
+  outline: none;
+}
+.search-box > input {
+  width: 100%;
+  height: 100%;
+  padding: 0 0.75rem 0 2.5rem;
+  background: transparent;
+  outline: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms;
+}
+.search-box[data-open] > input {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 8. Liquid heart -------------------------------------------------------- */
+.heart-liquid {
+  transform: translateY(24px);
+  transition: transform 350ms ease-in;
+}
+[data-liked] .heart-liquid {
+  transform: translateY(0);
+  transition: transform 800ms cubic-bezier(0.3, 0.6, 0.4, 1);
+}
+.heart-wave[data-moving] {
+  animation: heart-wave 800ms linear;
+}
+@keyframes heart-wave {
+  to {
+    transform: translateX(24px);
+  }
+}
+
+/* 9. Dark mode wipe ------------------------------------------------------ */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theme-switching * {
+  transition: none !important;
+}
+
+/* 10. Number odometer ---------------------------------------------------- */
+.odo {
+  display: inline-block;
+  white-space: nowrap;
+}
+.odo-digits {
+  display: inline-flex;
+  user-select: none;
+}
+.odo-col {
+  display: inline-block;
+  height: 1.25em;
+  overflow: hidden;
+  line-height: 1.25em;
+  vertical-align: bottom;
+}
+.odo-col > span {
+  display: flex;
+  flex-direction: column;
+  transition: transform 600ms cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+
+/* 13. Toast stack -------------------------------------------------------- */
+.toasts {
+  --lift: calc(5rem + env(safe-area-inset-bottom));
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: var(--lift);
+  left: max(1rem, env(safe-area-inset-left));
+  z-index: 55;
+  pointer-events: none;
+}
+/* Stay clear of floating buttons and pinned bars. */
+body:has(.fab, .sticky-actions) .toasts {
+  --lift: calc(9.5rem + env(safe-area-inset-bottom));
+}
+html[data-keyboard] .toasts {
+  bottom: calc(var(--keyboard-inset, 0px) + 0.75rem);
+}
+@media (min-width: 768px) {
+  .toasts {
+    --lift: 1.5rem;
+    left: auto;
+    width: 22rem;
+  }
+  body:has(.fab) .toasts,
+  body:has(.above-tabs) .toasts {
+    --lift: 7.5rem;
+  }
+  body:has(.sticky-actions) .toasts {
+    --lift: 1.5rem;
+  }
+}
+.toast {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  min-height: 3.25rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.875rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+  font-size: 0.875rem;
+  pointer-events: auto;
+  transform: translateY(calc(var(--depth) * -10px)) scale(calc(1 - var(--depth) * 0.05));
+  transform-origin: bottom;
+  transition:
+    transform 260ms cubic-bezier(0.3, 0.9, 0.3, 1),
+    opacity 200ms;
+  animation: toast-in 260ms cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+/* Only the front card's text shows while they're stacked. */
+.toast:not([data-front]) > * {
+  opacity: 0;
+}
+.toasts[data-spread] .toast {
+  transform: translateY(calc(var(--offset) * -1px));
+}
+.toasts[data-spread] .toast > * {
+  opacity: 1;
+}
+/* Keeps the pointer inside the group while it crosses the gaps. */
+.toasts[data-spread] .toast::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 10px;
+}
+.toast[data-leaving] {
+  opacity: 0;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* 14. Swipe actions ------------------------------------------------------ */
+.swipe-delete {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .swipe-track {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .swipe-track::-webkit-scrollbar {
+    display: none;
+  }
+  .swipe-content {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  .swipe-delete {
+    display: grid;
+    flex: 0 0 5.5rem;
+    place-items: center;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 0.875rem;
+    font-weight: 500;
+    scroll-snap-align: end;
+  }
+  .swipe-delete:focus-visible {
+    outline: 2px solid var(--background);
+    outline-offset: -4px;
+  }
+  .mouse-delete {
+    display: none;
+  }
+}
+
+/* 15. Checkmark draw ----------------------------------------------------- */
+.check-draw path,
+.check-draw circle {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.check-draw circle {
+  animation: draw 300ms ease-out backwards;
+}
+.check-draw path {
+  animation: draw 200ms ease-out 300ms backwards;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* 16. Carousel depth ----------------------------------------------------- */
+.deck-card {
+  transform: translateX(calc(var(--offset) * var(--pull))) scale(0.8);
+  opacity: 0.45;
+  transition:
+    transform 400ms cubic-bezier(0.3, 0.8, 0.3, 1),
+    opacity 400ms;
+}
+.deck-card[data-current] {
+  transform: none;
+  opacity: 1;
+}
+/* Over the shared photo styles, so a photo is never cropped here. */
+.deck-card img {
+  object-fit: contain;
+}
+@media (min-width: 768px) {
+  .photo-deck .deck-card {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* 17. Delete collapse ---------------------------------------------------- */
+.fold {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+.fold > * {
+  min-width: 0;
+  min-height: 0;
+}
+.fold[data-leaving] {
+  pointer-events: none;
+  animation: fold-away 280ms ease-in forwards;
+}
+.fold[data-leaving] > * {
+  overflow: hidden;
+}
+@keyframes fold-away {
+  0% {
+    grid-template-rows: minmax(0, 1fr);
+    background: transparent;
+    opacity: 1;
+  }
+  35% {
+    grid-template-rows: minmax(0, 1fr);
+    background: color-mix(in srgb, var(--foreground) 18%, transparent);
+    opacity: 1;
+  }
+  100% {
+    grid-template-rows: minmax(0, 0fr);
+    background: color-mix(in srgb, var(--foreground) 18%, transparent);
+    opacity: 0;
+  }
+}
+
+/* Main call to action ---------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .cta {
+    transition: transform 180ms ease-out;
+  }
+  .cta:hover {
+    background: var(--foreground);
+    transform: scale(1.04);
+  }
+}
+
+/* Reduced motion: states still change, without the travel. --------------- */
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch-thumb,
+  .glide[data-dir],
+  .search-box,
+  .search-box > input,
+  .heart-liquid,
+  [data-liked] .heart-liquid,
+  .odo-col > span,
+  .deck-card,
+  .cta {
+    transition: none;
+  }
+  .switch:active .switch-thumb {
+    width: 16px;
+  }
+  .switch[aria-checked="true"]:active .switch-thumb {
+    transform: translateX(18px);
+  }
+  .photo::before,
+  .photo[data-state="loaded"] > img,
+  .menu[data-state],
+  .heart-wave[data-moving],
+  .check-draw circle,
+  .check-draw path,
+  .toast {
+    animation: none !important;
+  }
+  .toast {
+    transition: opacity 200ms;
+  }
+  /* The hold still needs to show progress, so it darkens instead of sweeping. */
+  .hold-fill {
+    clip-path: none;
+    opacity: 0;
+    transition: opacity 150ms;
+  }
+  .hold[data-holding] .hold-fill {
+    clip-path: none;
+    opacity: 1;
+    transition: opacity 900ms linear;
+  }
+  .fold[data-leaving] {
+    animation: none;
+    opacity: 0.4;
+  }
+  .cta:hover {
+    transform: none;
+  }
+}

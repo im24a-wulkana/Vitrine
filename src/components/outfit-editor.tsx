@@ -3,6 +3,8 @@
 import { useMemo, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
+import { Glide } from "@/components/fx/glide";
+import { Photo } from "@/components/fx/photo";
 import type { OutfitPiece } from "@/components/outfit-builder";
 import { OutfitSlots } from "@/components/outfit-slots";
 import { Button } from "@/components/ui/button";
@@ -88,9 +90,10 @@ export function OutfitEditor({ draft, pieces, onDone }: Props) {
         </select>
       </div>
 
-      <div role="group" aria-label="Builder" className="grid grid-cols-2 gap-1.5">
+      <div role="group" aria-label="Builder" className="relative grid grid-cols-2 gap-1.5">
+        <Glide active={mode} variant="pill" />
         {(["slots", "canvas"] as const).map((option) => (
-          <button key={option} type="button" className="chip justify-center capitalize" data-active={mode === option} aria-pressed={mode === option} onClick={() => setMode(option)}>
+          <button key={option} type="button" className="chip justify-center capitalize" data-active={mode === option} data-glide={mode === option ? "on" : "off"} aria-pressed={mode === option} onClick={() => setMode(option)}>
             {option}
           </button>
         ))}
@@ -145,7 +148,7 @@ export function OutfitEditor({ draft, pieces, onDone }: Props) {
                 return (
                   <li key={piece.id} className="w-20 shrink-0">
                     <button type="button" aria-pressed={placed} aria-label={`${piece.brand} ${piece.name}`} className={cn("block aspect-[3/4] w-full overflow-hidden rounded-md bg-muted", placed && "outline-2 -outline-offset-2 outline-foreground")} onClick={() => togglePiece(piece)}>
-                      {image && <img src={image} alt="" draggable={false} loading="lazy" className={`size-full ${imageFitClass(piece.item_images)}`} />}
+                      {image && <Photo src={image} alt="" draggable={false} loading="lazy" className={`size-full ${imageFitClass(piece.item_images)}`} />}
                     </button>
                   </li>
                 );

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Camera, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, ImagePlus, Loader2, MapPin, Plus, Sun, X } from "lucide-react";
 import { DayPicker, type DayButtonProps } from "react-day-picker";
+import { HoldButton } from "@/components/fx/hold-button";
+import { Photo } from "@/components/fx/photo";
 import { CanvasPreview } from "@/components/canvas-preview";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -244,7 +246,7 @@ function LogSheet({ date, log, today, weather, pieces, outfits, onClose }: Sheet
                   return (
                     <li key={piece.id}>
                       <button type="button" aria-pressed={chosen} aria-label={`${piece.brand} ${piece.name}`} className={cn("block aspect-[3/4] w-full overflow-hidden rounded-md bg-muted", chosen ? "outline-2 -outline-offset-2 outline-foreground" : "opacity-60")} onClick={() => togglePiece(piece.id)}>
-                        {image && <img src={image} alt="" loading="lazy" className={`size-full ${imageFitClass(piece.item_images)}`} />}
+                        {image && <Photo src={image} alt="" loading="lazy" className={`size-full ${imageFitClass(piece.item_images)}`} />}
                       </button>
                     </li>
                   );
@@ -256,7 +258,7 @@ function LogSheet({ date, log, today, weather, pieces, outfits, onClose }: Sheet
 
         {error && <p role="alert" className="text-sm font-medium">{error}</p>}
         <div className={cn("grid gap-2", log && "grid-cols-[auto_1fr]")}>
-          {log && <Button type="button" variant="outline" disabled={pending} onClick={remove}>Delete</Button>}
+          {log && <HoldButton disabled={pending} onConfirm={remove}>Hold to delete</HoldButton>}
           <Button type="button" disabled={pending || uploading || empty} onClick={save}>{pending ? "Saving…" : "Save"}</Button>
         </div>
       </DialogContent>
@@ -276,7 +278,7 @@ interface Props {
 }
 
 function Thumb({ log, pieceById, outfitById }: { log: WearLog; pieceById: Map<string, CalendarPiece>; outfitById: Map<string, CalendarOutfit> }) {
-  if (log.photo_url) return <img src={log.photo_url} alt="" loading="lazy" className="size-full object-cover" />;
+  if (log.photo_url) return <Photo src={log.photo_url} alt="" loading="lazy" className="size-full object-cover" />;
   const outfit = log.outfit_id ? outfitById.get(log.outfit_id) : undefined;
   if (outfit?.mode === "canvas") {
     return <CanvasPreview items={outfit.outfit_items} pieceFor={(id) => pieceById.get(id)} className="size-full" />;
@@ -286,7 +288,7 @@ function Thumb({ log, pieceById, outfitById }: { log: WearLog; pieceById: Map<st
   if (!image) return null;
   return (
     <>
-      <img src={image} alt="" loading="lazy" className={`size-full ${imageFitClass(first?.item_images)}`} />
+      <Photo src={image} alt="" loading="lazy" className={`size-full ${imageFitClass(first?.item_images)}`} />
       {log.item_ids.length > 1 && <span className="num absolute right-0 bottom-0 rounded-tl-sm bg-background/85 px-1 text-[9px] leading-tight text-foreground">+{log.item_ids.length - 1}</span>}
     </>
   );

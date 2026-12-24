@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Switch } from "@/components/fx/switch";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -69,7 +70,7 @@ export function AiTagSheet({ tags, onApply, onClose }: { tags: ItemTags; onApply
               <p className="eyebrow mb-1">Text read from a label</p>
               <p className="break-words">{tags.label_text}</p>
               <label className="mt-2 flex min-h-9 items-center gap-2">
-                <input type="checkbox" className="size-5 accent-foreground" checked={useLabel} onChange={(e) => setUseLabel(e.target.checked)} />
+                <Switch checked={useLabel} onChange={setUseLabel} />
                 Use this as the brand
               </label>
             </div>

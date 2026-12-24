@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { X } from "lucide-react";
+import { SwipeRow, useDeletableRows } from "@/components/fx/deletable-rows";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +17,7 @@ export function ExpensesView({ expenses }: { expenses: Expense[] }) {
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const { rows, remove, isLeaving } = useDeletableRows(expenses);
 
   const year = localDate().slice(0, 4);
   const yearTotal = expenses.filter((e) => e.date.startsWith(year)).reduce((sum, e) => sum + Number(e.amount_chf), 0);
@@ -29,7 +31,16 @@ export function ExpensesView({ expenses }: { expenses: Expense[] }) {
       if (!res.ok) return setError(res.error);
       setAmount("");
       setNote("");
+      toast("Expense added.");
     });
+  }
+
+  async function removeExpense(expense: Expense) {
+    setError(null);
+    const res = await remove(expense, () => deleteExpense(expense.id));
+    if (!res.ok) setError(res.error);
+    else toast("Expense deleted.", () => addExpense({ category: expense.category, amount_chf: Number(expense.amount_chf), date: expense.date, note: expense.note ?? "" }));
+    return res;
   }
 
   return (
@@ -67,21 +78,18 @@ export function ExpensesView({ expenses }: { expenses: Expense[] }) {
         <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Add expense"}</Button>
       </form>
 
-      {expenses.length === 0 ? (
+      {rows.length === 0 ? (
         <p className="text-muted-foreground">No expenses yet. They are subtracted from your profit on the Business page.</p>
       ) : (
-        <ul>
-          {expenses.map((expense) => (
-            <li key={expense.id} className="flex items-center gap-3 border-b py-2">
+        <ul tabIndex={-1} aria-label="Expenses" className="outline-none">
+          {rows.map((expense) => (
+            <SwipeRow key={expense.id} leaving={isLeaving(expense.id)} label={`Delete ${expense.category} expense`} className="items-center py-2" onDelete={() => removeExpense(expense)}>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm">{expense.category}{expense.note ? ` · ${expense.note}` : ""}</p>
                 <p className="num text-xs text-muted-foreground">{shortDate(expense.date)}</p>
               </div>
               <span className="num text-sm">{money(expense.amount_chf)}</span>
-              <button type="button" aria-label={`Delete ${expense.category} expense`} disabled={pending} className="grid size-10 place-items-center text-muted-foreground" onClick={() => start(async () => { await deleteExpense(expense.id); })}>
-                <X className="size-4" />
-              </button>
-            </li>
+            </SwipeRow>
           ))}
         </ul>
       )}

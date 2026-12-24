@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Sparkles } from "lucide-react";
+import { Photo } from "@/components/fx/photo";
 import type { OutfitPiece } from "@/components/outfit-builder";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -77,7 +78,7 @@ export function GenerateOutfit({ pieces, aiEnabled, onUse }: { pieces: OutfitPie
                       const image = primaryImage(piece?.item_images);
                       return (
                         <li key={id} className="aspect-[3/4] h-36 shrink-0 overflow-hidden rounded-lg bg-muted">
-                          {image && <img src={image} alt={piece?.name ?? ""} className={`size-full ${imageFitClass(piece?.item_images)}`} />}
+                          {image && <Photo src={image} alt={piece?.name ?? ""} className={`size-full ${imageFitClass(piece?.item_images)}`} />}
                         </li>
                       );
                     })}

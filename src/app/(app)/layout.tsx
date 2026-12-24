@@ -1,3 +1,4 @@
+import { Toaster } from "@/components/fx/toaster";
 import { Nav } from "@/components/nav";
 import { DemoBanner } from "@/components/demo-banner";
 import { BackButton, InstallHint } from "@/components/phone-shell";
@@ -24,6 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <ThemeSync theme={settings.theme} />
       <Nav alertCount={alerts.length + (toShip ?? 0)} />
       <ScrollMemory />
+      <Toaster />
       <div className="md:pl-56">
         <main className="app-main mx-auto max-w-6xl">
           <BackButton />

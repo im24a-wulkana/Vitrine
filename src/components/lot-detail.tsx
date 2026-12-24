@@ -4,6 +4,9 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
+import { HoldButton } from "@/components/fx/hold-button";
+import { Photo } from "@/components/fx/photo";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,7 +43,6 @@ export function LotDetail({ lot, candidates }: { lot: LotDetailData; candidates:
   const [source, setSource] = useState(lot.source ?? "");
   const [picking, setPicking] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -51,7 +53,7 @@ export function LotDetail({ lot, candidates }: { lot: LotDetailData; candidates:
     start(async () => {
       const res = await action();
       if (!res.ok) return setMessage(res.error);
-      if (ok) setMessage(ok);
+      if (ok) toast(ok);
       then?.();
     });
   }
@@ -91,7 +93,7 @@ export function LotDetail({ lot, candidates }: { lot: LotDetailData; candidates:
             return (
               <li key={item.id} className="flex items-center gap-3 border-b py-2">
                 <Link href={`/items/${item.id}`} aria-label={item.name} className="block h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-muted">
-                  {image && <img src={image} alt="" loading="lazy" className={`size-full ${imageFitClass(item.item_images)}`} />}
+                  {image && <Photo src={image} alt="" loading="lazy" className={`size-full ${imageFitClass(item.item_images)}`} />}
                 </Link>
                 <Link href={`/items/${item.id}`} className="min-w-0 flex-1">
                   <span className="block truncate text-sm">{item.brand} · {item.name}</span>
@@ -160,7 +162,7 @@ export function LotDetail({ lot, candidates }: { lot: LotDetailData; candidates:
         onSubmit={(e) => {
           e.preventDefault();
           if (cost === "" || !(Number(cost) >= 0)) return setMessage("Enter the total cost");
-          run(() => updateLot(lot.id, { name, total_cost_chf: Number(cost), bought_at: date, source }), "Saved.");
+          run(() => updateLot(lot.id, { name, total_cost_chf: Number(cost), bought_at: date, source }), "Lot saved.");
         }}
       >
         <h2 className="eyebrow">Details</h2>
@@ -182,21 +184,14 @@ export function LotDetail({ lot, candidates }: { lot: LotDetailData; candidates:
           <Label htmlFor="lot-source">Bought from</Label>
           <Input id="lot-source" value={source} onChange={(e) => setSource(e.target.value)} />
         </div>
-        {message && <p role="status" className="text-sm">{message}</p>}
+        {message && <p role="alert" className="text-sm font-medium">{message}</p>}
         <Button type="submit" variant="outline" disabled={pending}>Save details</Button>
       </form>
 
       <div className="text-sm">
-        {confirmDelete ? (
-          <span className="flex items-center gap-3">
-            <button type="button" className="font-medium underline underline-offset-4" disabled={pending} onClick={() => run(() => deleteLot(lot.id), undefined, () => router.push("/lots"))}>
-              Delete lot, keep its items
-            </button>
-            <button type="button" className="text-muted-foreground" onClick={() => setConfirmDelete(false)}>Cancel</button>
-          </span>
-        ) : (
-          <button type="button" className="py-1.5 text-muted-foreground underline underline-offset-4" onClick={() => setConfirmDelete(true)}>Delete lot</button>
-        )}
+        <HoldButton size="sm" disabled={pending} onConfirm={() => run(() => deleteLot(lot.id), undefined, () => { toast(`${lot.name} deleted. Its items are still here.`); router.push("/lots"); })}>
+          Hold to delete lot, keep its items
+        </HoldButton>
       </div>
     </div>
   );

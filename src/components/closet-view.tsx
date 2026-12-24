@@ -2,15 +2,19 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { ExpandingSearch } from "@/components/fx/expanding-search";
+import { Glide } from "@/components/fx/glide";
+import { HoldButton } from "@/components/fx/hold-button";
+import { Odometer } from "@/components/fx/odometer";
+import { Photo } from "@/components/fx/photo";
+import { FavoriteButton, ItemMenu, undoStatus } from "@/components/closet-item-controls";
+import { toast } from "@/lib/toast";
 import { recallClosetView, rememberClosetView } from "@/lib/closet-memory";
-import { CheckSquare, Heart, LayoutGrid, MoreHorizontal, Search, SlidersHorizontal, Table2, X } from "lucide-react";
+import { CheckSquare, Heart as HeartIcon, LayoutGrid, MoreHorizontal, SlidersHorizontal, Table2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { SoldDialog, type SoldTarget } from "@/components/sold-dialog";
-import { addToOutfit, bulkSetStatus, deleteItems, setFavorite } from "@/lib/actions/items";
-import { logWear } from "@/lib/actions/wardrobe";
+import { bulkSetStatus, deleteItems } from "@/lib/actions/items";
 import { daysBetween, imageFitClass, localDate, money, primaryImage, signedMoney } from "@/lib/format";
 import { costPerWear } from "@/lib/metrics";
 import { closetTab, CLOSET_TABS, ITEM_STATUSES, STATUS_LABEL, type ClosetItem, type ClosetTab, type ItemStatus, type Platform, isSampleItem, statusLabel } from "@/lib/types";
@@ -56,7 +60,6 @@ function subscribeToView(listener: () => void) {
 }
 
 export function ClosetView({ items, platforms, outfits, unwornCount }: { items: ClosetItem[]; platforms: Platform[]; outfits: { id: string; name: string }[]; unwornCount: number }) {
-  const router = useRouter();
   const savedView = useSyncExternalStore(subscribeToView, () => window.localStorage.getItem(VIEW_KEY), () => null);
   const view: "grid" | "table" = savedView === "table" ? "table" : "grid";
   const [remembered] = useState(() => recallClosetView<{ query: string; tab: ClosetTab; filters: Filters; sort: SortKey }>());
@@ -68,8 +71,7 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
   const [filterOpen, setFilterOpen] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [menuItem, setMenuItem] = useState<ClosetItem | null>(null);
-  const [outfitPicking, setOutfitPicking] = useState(false);
+  const [menuId, setMenuId] = useState<string | null>(null);
   const [selling, setSelling] = useState<SoldTarget | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -83,7 +85,7 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
     pressTimer.current = window.setTimeout(() => {
       longPressed.current = true;
       navigator.vibrate?.(10);
-      setMenuItem(item);
+      setMenuId(item.id);
     }, 450);
   };
   const cancelPress = () => {
@@ -159,7 +161,8 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
       const res = await bulkSetStatus([...selected], next);
       if (!res.ok) return setMessage(res.error);
       const { changed, skipped } = res.data;
-      setMessage(`${changed} moved to ${STATUS_LABEL[next]}${skipped ? `. ${skipped} sold left unchanged.` : "."}`);
+      setMessage(null);
+      toast(`${changed} moved to ${STATUS_LABEL[next]}${skipped ? `. ${skipped} sold left unchanged.` : "."}`, undoStatus(items.filter((i) => selected.has(i.id))));
       stopSelecting();
     });
   }
@@ -167,22 +170,13 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
     start(async () => {
       const res = await deleteItems([...selected]);
       if (!res.ok) return setMessage(res.error);
-      setMessage(`${res.data.count} deleted.`);
+      setMessage(null);
+      toast(`${res.data.count} deleted.`);
       stopSelecting();
     });
   }
 
-  function menuAction(action: () => Promise<{ ok: true } | { ok: false; error: string }>, done: string) {
-    start(async () => {
-      const res = await action();
-      setMessage(res.ok ? done : res.error);
-      setMenuItem(null);
-      setOutfitPicking(false);
-    });
-  }
-
   const today = localDate();
-  const menuWornToday = menuItem?.wears.some((w) => w.worn_on === today) ?? false;
 
   return (
     <div className="flex flex-col gap-4">
@@ -192,31 +186,32 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
           <button type="button" aria-label="Select items" aria-pressed={selecting} className={iconButton} data-active={selecting} onClick={() => (selecting ? stopSelecting() : setSelecting(true))}>
             <CheckSquare className="size-5" strokeWidth={1.5} />
           </button>
-          <button type="button" aria-label="Grid view" aria-pressed={view === "grid"} className={iconButton} data-active={view === "grid"} onClick={() => changeView("grid")}>
-            <LayoutGrid className="size-5" strokeWidth={1.5} />
-          </button>
-          <button type="button" aria-label="Table view" aria-pressed={view === "table"} className={iconButton} data-active={view === "table"} onClick={() => changeView("table")}>
-            <Table2 className="size-5" strokeWidth={1.5} />
-          </button>
+          <div className="relative flex gap-1">
+            <Glide active={view} variant="pill" />
+            <button type="button" aria-label="Grid view" aria-pressed={view === "grid"} className={iconButton} data-active={view === "grid"} data-glide={view === "grid" ? "on" : "off"} onClick={() => changeView("grid")}>
+              <LayoutGrid className="size-5" strokeWidth={1.5} />
+            </button>
+            <button type="button" aria-label="Table view" aria-pressed={view === "table"} className={iconButton} data-active={view === "table"} data-glide={view === "table" ? "on" : "off"} onClick={() => changeView("table")}>
+              <Table2 className="size-5" strokeWidth={1.5} />
+            </button>
+          </div>
         </div>
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-        <div className="relative">
-          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input type="search" aria-label="Search closet" placeholder="Search" className="pl-9" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </div>
+        <ExpandingSearch label="Search closet" value={query} onChange={setQuery} />
         <Button type="button" variant="outline" aria-label={`Filters${activeFilters ? `, ${activeFilters} active` : ""}`} onClick={() => setFilterOpen(true)}>
           <SlidersHorizontal /> {activeFilters > 0 ? <span className="num">{activeFilters}</span> : "Filter"}
         </Button>
       </div>
 
-      <nav aria-label="Categories" className="no-scrollbar -mx-4 flex gap-5 overflow-x-auto border-b px-4 md:mx-0 md:px-0">
+      <nav aria-label="Categories" className="no-scrollbar relative -mx-4 flex gap-5 overflow-x-auto border-b px-4 md:mx-0 md:px-0">
         {CLOSET_TABS.map((t) => (
-          <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className={cn("eyebrow -mb-px min-w-11 shrink-0 border-b-2 border-transparent py-2.5 whitespace-nowrap", tab === t && "border-foreground text-foreground")}>
+          <button key={t} type="button" aria-pressed={tab === t} data-glide={tab === t ? "on" : "off"} onClick={() => setTab(t)} className={cn("eyebrow -mb-px min-w-11 shrink-0 border-b-2 border-transparent py-2.5 whitespace-nowrap", tab === t && "border-foreground text-foreground")}>
             {t}
           </button>
         ))}
+        <Glide active={tab} variant="line" />
       </nav>
 
       {unwornCount > 0 && (
@@ -227,7 +222,7 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
       )}
 
       {message && (
-        <p role="status" className="flex items-center justify-between rounded-lg border border-foreground px-3 py-2 text-sm">
+        <p role="alert" className="flex items-center justify-between rounded-lg border border-foreground px-3 py-2 text-sm">
           {message}
           <button type="button" aria-label="Dismiss" onClick={() => setMessage(null)}><X className="size-4" /></button>
         </p>
@@ -238,7 +233,7 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
           {items.length === 0 ? (
             <>
               <p className="page-title">Empty.</p>
-              <Button asChild><Link href="/items/new">Add your first item</Link></Button>
+              <Button asChild className="cta"><Link href="/items/new">Add your first item</Link></Button>
             </>
           ) : (
             <>
@@ -258,7 +253,7 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
               <>
                 <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-muted">
                   {image ? (
-                    <img src={image} alt={`${item.brand} ${item.name}`} loading="lazy" draggable={false} className={cn("size-full", imageFitClass(item.item_images), item.status === "sold" && "opacity-40")} />
+                    <Photo src={image} alt={`${item.brand} ${item.name}`} loading="lazy" draggable={false} frameClassName={item.status === "sold" ? "opacity-40" : ""} className={cn("size-full", imageFitClass(item.item_images))} />
                   ) : (
                     <span className="eyebrow grid size-full place-items-center">No photo</span>
                   )}
@@ -315,18 +310,20 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
                 )}
                 {!selecting && (
                   <div className="absolute top-1 right-1 flex flex-col">
-                    <button
-                      type="button"
-                      aria-label={item.favorite ? `Remove ${item.name} from favorites` : `Add ${item.name} to favorites`}
-                      aria-pressed={item.favorite}
-                      className="grid size-10 place-items-center text-foreground"
-                      onClick={() => start(async () => { await setFavorite(item.id, !item.favorite); })}
+                    <FavoriteButton item={item} onError={setMessage} />
+                    <ItemMenu
+                      item={item}
+                      today={today}
+                      outfits={outfits}
+                      open={menuId === item.id}
+                      onOpenChange={(open) => setMenuId(open ? item.id : null)}
+                      onSell={() => setSelling(soldTarget(item))}
+                      onError={setMessage}
                     >
-                      <Heart className="size-[18px] drop-shadow" strokeWidth={1.5} fill={item.favorite ? "currentColor" : "none"} />
-                    </button>
-                    <button type="button" aria-label={`More actions for ${item.name}`} className="grid size-10 place-items-center text-foreground" onClick={() => setMenuItem(item)}>
-                      <MoreHorizontal className="size-[18px] drop-shadow" strokeWidth={1.5} />
-                    </button>
+                      <button type="button" aria-label={`More actions for ${item.name}`} className="grid size-10 place-items-center text-foreground">
+                        <MoreHorizontal className="size-[18px] drop-shadow" strokeWidth={1.5} />
+                      </button>
+                    </ItemMenu>
                   </div>
                 )}
                 {/* A listed item stays two taps from sold: this button, then Confirm. */}
@@ -367,7 +364,7 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
                     <td className="p-2 pl-4 md:pl-2">
                       <Link href={`/items/${item.id}`} className="flex items-center gap-3">
                         <span className="block h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-muted">
-                          {image && <img src={image} alt="" loading="lazy" className={cn("size-full", imageFitClass(item.item_images))} />}
+                          {image && <Photo src={image} alt="" loading="lazy" className={cn("size-full", imageFitClass(item.item_images))} />}
                         </span>
                         <span className="min-w-0">
                           <span className="eyebrow block">{item.brand}{isSampleItem(item) && " · Sample"}</span>
@@ -396,12 +393,12 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
         <div className="above-tabs fixed inset-x-0 z-40 border-t bg-background p-3 md:bottom-0 md:left-56">
           <div className="mx-auto flex max-w-6xl flex-col gap-2">
             <div className="flex items-center justify-between text-sm">
-              <span className="num">{selected.size} selected</span>
+              <span className="num" aria-live="polite"><Odometer value={selected.size} /> selected</span>
               <button type="button" className="py-1 underline underline-offset-4" onClick={() => setSelected(new Set(visible.map((i) => i.id)))}>Select all {visible.length}</button>
             </div>
             {confirmingDelete ? (
               <div className="grid grid-cols-2 gap-2">
-                <Button type="button" size="sm" disabled={pending} onClick={applyDelete}>Delete {selected.size} permanently</Button>
+                <HoldButton size="sm" disabled={pending} onConfirm={applyDelete}>Hold to delete {selected.size}</HoldButton>
                 <Button type="button" size="sm" variant="outline" onClick={() => setConfirmingDelete(false)}>Cancel</Button>
               </div>
             ) : (
@@ -425,7 +422,7 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
           </DialogHeader>
           <div className="flex max-h-[65dvh] flex-col gap-5 overflow-y-auto">
             <button type="button" className="chip shrink-0 self-start" data-active={filters.favorites} aria-pressed={filters.favorites} onClick={() => setFilters((f) => ({ ...f, favorites: !f.favorites }))}>
-              <Heart className="mr-1.5 size-3.5" /> Favorites
+              <HeartIcon className="mr-1.5 size-3.5" /> Favorites
             </button>
             {([["status", "Status"], ["season", "Season"], ["occasion", "Occasion"], ["color", "Color"], ["brand", "Brand"], ["size", "Size"], ["tag", "Tags"]] as const).map(([key, label]) =>
               options[key].length === 0 ? null : (
@@ -457,46 +454,6 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
             <Button type="button" variant="outline" onClick={() => setFilters(NO_FILTERS)}>Clear</Button>
             <Button type="button" onClick={() => setFilterOpen(false)}>Show {visible.length}</Button>
           </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Long-press menu */}
-      <Dialog open={!!menuItem} onOpenChange={(open) => { if (!open) { setMenuItem(null); setOutfitPicking(false); } }}>
-        <DialogContent className="sheet">
-          <DialogHeader className="text-left">
-            <DialogTitle>{menuItem?.name}</DialogTitle>
-            <DialogDescription>{menuItem?.brand}</DialogDescription>
-          </DialogHeader>
-          {menuItem && outfitPicking ? (
-            <div className="flex flex-col gap-2">
-              {outfits.map((outfit) => (
-                <Button key={outfit.id} type="button" variant="outline" disabled={pending} className="justify-start" onClick={() => menuAction(() => addToOutfit(outfit.id, menuItem.id), `Added to ${outfit.name}.`)}>
-                  {outfit.name}
-                </Button>
-              ))}
-              <Button type="button" variant="outline" className="justify-start" onClick={() => router.push(`/outfits?with=${menuItem.id}`)}>New outfit</Button>
-            </div>
-          ) : menuItem ? (
-            <div className="flex flex-col gap-2">
-              {menuItem.status !== "sold" && (
-                <Button type="button" variant="outline" disabled={pending} className="justify-start" onClick={() => menuAction(() => logWear(menuItem.id, today), menuWornToday ? "Wear removed." : "Wear logged.")}>
-                  {menuWornToday ? "Remove today's wear" : "Log wear today"}
-                </Button>
-              )}
-              <Button type="button" variant="outline" disabled={pending} className="justify-start" onClick={() => menuAction(() => setFavorite(menuItem.id, !menuItem.favorite), menuItem.favorite ? "Removed from favorites." : "Added to favorites.")}>
-                {menuItem.favorite ? "Remove from favorites" : "Favorite"}
-              </Button>
-              {menuItem.status !== "sold" && <Button type="button" variant="outline" className="justify-start" onClick={() => setOutfitPicking(true)}>Add to outfit</Button>}
-              {(menuItem.status === "in_stock" || menuItem.status === "personal") && (
-                <Button type="button" variant="outline" disabled={pending} className="justify-start" onClick={() => menuAction(() => bulkSetStatus([menuItem.id], "listed"), "Marked as listed. Add its platform and price on the item page.")}>
-                  Mark listed
-                </Button>
-              )}
-              {menuItem.status !== "sold" && (
-                <Button type="button" variant="outline" className="justify-start" onClick={() => { setSelling(soldTarget(menuItem)); setMenuItem(null); }}>Mark sold</Button>
-              )}
-            </div>
-          ) : null}
         </DialogContent>
       </Dialog>
 

@@ -3,6 +3,9 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { HoldButton } from "@/components/fx/hold-button";
+import { undoStatus } from "@/components/closet-item-controls";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CompHint } from "@/components/comp-hint";
@@ -30,7 +33,6 @@ export function ItemActions({ item, listings, platforms, comps }: Props) {
   const [platform, setPlatform] = useState(platforms[0]?.name ?? "");
   const [price, setPrice] = useState("");
   const [editingPrice, setEditingPrice] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -135,14 +137,14 @@ export function ItemActions({ item, listings, platforms, comps }: Props) {
 
       {!sold && (
         <div className="grid grid-cols-2 gap-2">
-          <Button type="button" variant="outline" disabled={pending} aria-pressed={wornToday} onClick={() => run(() => logWear(item.id, localDate()))}>
+          <Button type="button" variant="outline" disabled={pending} aria-pressed={wornToday} onClick={() => run(() => logWear(item.id, localDate()), () => toast(wornToday ? "Wear removed." : "Wear logged.", () => logWear(item.id, localDate())))}>
             {wornToday ? "Worn today ✓" : "Worn today"}
           </Button>
           <Button
             type="button"
             variant="outline"
             disabled={pending}
-            onClick={() => run(() => bulkSetStatus([item.id], item.status === "personal" ? "in_stock" : "personal"))}
+            onClick={() => run(() => bulkSetStatus([item.id], item.status === "personal" ? "in_stock" : "personal"), () => toast(item.status === "personal" ? "Moved to stock." : "Kept for yourself.", undoStatus([item])))}
           >
             {item.status === "personal" ? "Move to stock" : "Keep for myself"}
           </Button>
@@ -157,16 +159,9 @@ export function ItemActions({ item, listings, platforms, comps }: Props) {
 
       <div className="flex items-center justify-between gap-4 text-sm">
         <Link href={`/items/${item.id}/edit`} className="py-1.5 underline underline-offset-4">Edit details and photos</Link>
-        {confirmDelete ? (
-          <span className="flex items-center gap-3">
-            <button type="button" className="font-medium underline underline-offset-4" disabled={pending} onClick={() => run(() => deleteItems([item.id]), () => router.push("/closet"))}>
-              Delete permanently
-            </button>
-            <button type="button" className="text-muted-foreground" onClick={() => setConfirmDelete(false)}>Cancel</button>
-          </span>
-        ) : (
-          <button type="button" className="py-1.5 text-muted-foreground underline underline-offset-4" onClick={() => setConfirmDelete(true)}>Delete</button>
-        )}
+        <HoldButton size="sm" disabled={pending} onConfirm={() => run(() => deleteItems([item.id]), () => { toast(`${item.name} deleted.`); router.push("/closet"); })}>
+          Hold to delete
+        </HoldButton>
       </div>
 
       {error && <p role="alert" className="text-sm font-medium">{error}</p>}

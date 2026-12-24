@@ -2,6 +2,10 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { Glide } from "@/components/fx/glide";
+import { Odometer } from "@/components/fx/odometer";
+import { Photo } from "@/components/fx/photo";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { confirmDelisted, updateShipping } from "@/lib/actions/business";
@@ -37,6 +41,8 @@ const NEXT: Partial<Record<ShippingStatus, [ShippingStatus, string]>> = {
   shipped: ["delivered", "Mark delivered"],
 };
 
+const STATUS_DONE: Record<ShippingStatus, string> = { to_ship: "back to ship", shipped: "shipped", delivered: "delivered", returned: "returned" };
+
 function SaleRow({ sale }: { sale: ShippingSale }) {
   const [tracking, setTracking] = useState(sale.tracking_number ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -48,14 +54,17 @@ function SaleRow({ sale }: { sale: ShippingSale }) {
     setError(null);
     start(async () => {
       const res = await updateShipping(sale.id, { status, tracking });
-      if (!res.ok) setError(res.error);
+      if (!res.ok) return setError(res.error);
+      const before = sale.shipping_status;
+      if (status === before) return toast("Tracking number saved.");
+      toast(`${sale.items.name}: ${STATUS_DONE[status]}.`, () => updateShipping(sale.id, { status: before, tracking }));
     });
   }
 
   return (
     <li className="flex gap-3 border-b py-3">
       <Link href={`/items/${sale.item_id}`} aria-label={sale.items.name} className="block h-24 w-[4.5rem] shrink-0 overflow-hidden rounded-md bg-muted">
-        {image && <img src={image} alt="" loading="lazy" className={`size-full ${imageFitClass(sale.items.item_images)}`} />}
+        {image && <Photo src={image} alt="" loading="lazy" className={`size-full ${imageFitClass(sale.items.item_images)}`} />}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div>
@@ -110,12 +119,13 @@ export function ShippingView({ sales, reminders }: { sales: ShippingSale[]; remi
       )}
 
       <div>
-        <nav aria-label="Shipping status" className="no-scrollbar -mx-4 flex gap-5 overflow-x-auto border-b px-4 md:mx-0 md:px-0">
+        <nav aria-label="Shipping status" className="no-scrollbar relative -mx-4 flex gap-5 overflow-x-auto border-b px-4 md:mx-0 md:px-0">
           {TABS.map(([value, label]) => (
-            <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)} className={`eyebrow -mb-px border-b-2 py-2.5 whitespace-nowrap ${tab === value ? "border-foreground text-foreground" : "border-transparent"}`}>
-              {label} <span className="num">{count(value)}</span>
+            <button key={value} type="button" aria-pressed={tab === value} data-glide={tab === value ? "on" : "off"} onClick={() => setTab(value)} className={`eyebrow -mb-px border-b-2 py-2.5 whitespace-nowrap ${tab === value ? "border-foreground text-foreground" : "border-transparent"}`}>
+              {label} <span className="num"><Odometer value={count(value)} /></span>
             </button>
           ))}
+          <Glide active={tab} variant="line" />
         </nav>
         {visible.length === 0 ? (
           <p className="py-10 text-muted-foreground">{tab === "to_ship" ? "Nothing to ship." : "Nothing here."}</p>

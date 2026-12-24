@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { X } from "lucide-react";
+import { SwipeRow, useDeletableRows } from "@/components/fx/deletable-rows";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { addOffer, deleteOffer, setOfferStatus } from "@/lib/actions/business";
@@ -31,15 +32,25 @@ export function OfferLog({ itemId, offers, platforms, canAdd }: { itemId: string
     });
   }
 
-  if (!canAdd && sorted.length === 0) return null;
+  const { rows, remove, isLeaving } = useDeletableRows(sorted);
+
+  async function removeOffer(offer: Offer) {
+    setError(null);
+    const res = await remove(offer, () => deleteOffer(offer.id));
+    if (!res.ok) setError(res.error);
+    else toast("Offer deleted.");
+    return res;
+  }
+
+  if (!canAdd && rows.length === 0) return null;
 
   return (
     <section>
       <h2 className="eyebrow border-b pb-2">Offers</h2>
-      {sorted.length > 0 && (
-        <ul className="text-sm">
-          {sorted.map((offer) => (
-            <li key={offer.id} className="flex items-center gap-2 border-b py-2">
+      {rows.length > 0 && (
+        <ul tabIndex={-1} aria-label="Offers" className="text-sm outline-none">
+          {rows.map((offer) => (
+            <SwipeRow key={offer.id} leaving={isLeaving(offer.id)} label={`Delete offer of ${money(offer.amount_chf)}`} className="items-center py-2" onDelete={() => removeOffer(offer)}>
               <div className="min-w-0 flex-1">
                 <p className="num">{money(offer.amount_chf)}</p>
                 <p className="truncate text-xs text-muted-foreground">
@@ -49,10 +60,7 @@ export function OfferLog({ itemId, offers, platforms, canAdd }: { itemId: string
               <select aria-label={`Status of offer of ${money(offer.amount_chf)}`} disabled={pending} className="field h-9 w-auto text-sm" value={offer.status} onChange={(e) => run(() => setOfferStatus(offer.id, e.target.value))}>
                 {STATUSES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
-              <button type="button" aria-label={`Delete offer of ${money(offer.amount_chf)}`} disabled={pending} className="grid size-9 place-items-center text-muted-foreground" onClick={() => run(() => deleteOffer(offer.id))}>
-                <X className="size-4" />
-              </button>
-            </li>
+            </SwipeRow>
           ))}
         </ul>
       )}

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { Glide } from "@/components/fx/glide";
+import { Switch } from "@/components/fx/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PAYPAL_PAY_SPREAD, PAYPAL_RECEIVE_SPREAD, PAYPAL_REGIONS, paypalPay, paypalReceive, swissPaypalFee, type PaypalRegion } from "@/lib/fees";
@@ -107,9 +109,10 @@ export function PaypalCalculator({ defaultHome }: { defaultHome: string }) {
         <p className="mt-2 text-sm text-muted-foreground">What PayPal&apos;s exchange rate really costs compared with the market rate.</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2" role="group" aria-label="Direction">
-        <button type="button" className="chip justify-center" data-active={receiving} aria-pressed={receiving} onClick={() => setMode("receive")}>You get paid</button>
-        <button type="button" className="chip justify-center" data-active={!receiving} aria-pressed={!receiving} onClick={() => setMode("pay")}>You pay</button>
+      <div className="relative grid grid-cols-2 gap-2" role="group" aria-label="Direction">
+        <Glide active={mode} variant="pill" />
+        <button type="button" className="chip justify-center" data-active={receiving} data-glide={receiving ? "on" : "off"} aria-pressed={receiving} onClick={() => setMode("receive")}>You get paid</button>
+        <button type="button" className="chip justify-center" data-active={!receiving} data-glide={receiving ? "off" : "on"} aria-pressed={!receiving} onClick={() => setMode("pay")}>You pay</button>
       </div>
 
       <section aria-live="polite">
@@ -194,7 +197,7 @@ export function PaypalCalculator({ defaultHome }: { defaultHome: string }) {
           <fieldset className="flex flex-col gap-3 border-t pt-4">
             <legend className="eyebrow mb-2">PayPal sale fee</legend>
             <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input type="checkbox" className="size-4 accent-current" checked={goods} onChange={(e) => setGoods(e.target.checked)} />
+              <Switch checked={goods} onChange={setGoods} />
               It&apos;s a sale of goods
             </label>
             {goods && swiss && (

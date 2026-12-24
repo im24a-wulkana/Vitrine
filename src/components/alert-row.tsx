@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { Photo } from "@/components/fx/photo";
 import { Button } from "@/components/ui/button";
 import { updateListingPrice } from "@/lib/actions/sales";
 import { money } from "@/lib/format";
@@ -15,7 +16,7 @@ export function AlertRow({ alert }: { alert: AgingAlert }) {
   return (
     <li className="flex gap-3 border-b py-3">
       <Link href={`/items/${alert.item_id}`} aria-label={alert.name} className="block h-24 w-20 shrink-0 bg-muted">
-        {alert.image && <img src={alert.image} alt="" loading="lazy" className="size-full object-cover" />}
+        {alert.image && <Photo src={alert.image} alt="" loading="lazy" className="size-full object-cover" />}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="eyebrow truncate">{alert.brand} · {alert.platform}</p>

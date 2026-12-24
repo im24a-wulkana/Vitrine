@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Switch } from "@/components/fx/switch";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -131,7 +132,7 @@ function TradeForm({ target }: { target: TradeTarget }) {
             <Input id="trade-date" type="date" className="num" value={date} max={localDate()} onChange={(e) => setDate(e.target.value)} />
           </div>
           <label className="flex min-h-11 items-center gap-2 text-sm">
-            <input type="checkbox" className="size-5 accent-foreground" checked={ship} onChange={(e) => setShip(e.target.checked)} />
+            <Switch checked={ship} onChange={setShip} />
             I still need to ship mine
           </label>
         </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PhotoDeck } from "@/components/fx/photo-deck";
 import { ItemActions } from "@/components/item-actions";
 import { OfferLog } from "@/components/offer-log";
 import { WearChart } from "@/components/wear-chart";
@@ -67,12 +68,11 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="grid gap-8 md:grid-cols-2">
-      <section aria-label="Photos" className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto md:mx-0 md:flex-col md:overflow-visible">
-        {images.length === 0 && <div className="eyebrow grid aspect-[3/4] rounded-lg w-full shrink-0 place-items-center bg-muted">No photo</div>}
-        {images.map((image) => (
-          <img key={image.id} src={image.url} alt={`${item.brand} ${item.name}`} className={`aspect-[3/4] rounded-lg w-[88%] shrink-0 snap-center bg-muted md:w-full ${imageFitClass([{ ...image, is_primary: true }])}`} />
-        ))}
-      </section>
+      {images.length === 0 ? (
+        <div className="eyebrow grid aspect-[3/4] w-full place-items-center rounded-lg bg-muted">No photo</div>
+      ) : (
+        <PhotoDeck photos={images.map((image) => ({ id: image.id, url: image.url, alt: `${item.brand} ${item.name}`, className: imageFitClass([{ ...image, is_primary: true }]) }))} />
+      )}
 
       <div className="flex flex-col gap-8">
         <header>
