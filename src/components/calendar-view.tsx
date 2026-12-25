@@ -198,7 +198,7 @@ function LogSheet({ date, log, today, weather, pieces, outfits, onClose }: Sheet
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex max-h-[62dvh] flex-col gap-5 overflow-y-auto">
+        <div className="flex max-h-[62dvh] flex-col gap-5 -m-1 overflow-y-auto p-1">
           <section aria-label="Mirror photo">
             <input ref={cameraRef} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => { addPhoto(e.target.files?.[0]); e.target.value = ""; }} />
             <input ref={libraryRef} type="file" accept="image/*" className="hidden" onChange={(e) => { addPhoto(e.target.files?.[0]); e.target.value = ""; }} />
@@ -289,7 +289,7 @@ function Thumb({ log, pieceById, outfitById }: { log: WearLog; pieceById: Map<st
   return (
     <>
       <Photo src={image} alt="" loading="lazy" className={`size-full ${imageFitClass(first?.item_images)}`} />
-      {log.item_ids.length > 1 && <span className="num absolute right-0 bottom-0 rounded-tl-sm bg-background/85 px-1 text-[9px] leading-tight text-foreground">+{log.item_ids.length - 1}</span>}
+      {log.item_ids.length > 1 && <span className="num absolute right-0 bottom-0 bg-[#eef3f3]/95 px-1 text-[11px] leading-tight text-[#0d1214]">+{log.item_ids.length - 1}</span>}
     </>
   );
 }
@@ -324,7 +324,7 @@ export function CalendarView({ month, today: serverToday, logs, pieces, outfits,
           >
             {/* Only the picture dims on neighbouring months, so the day number stays readable. */}
             {log && <span className={cn("block size-full", modifiers.outside && "opacity-40")}><Thumb log={log} pieceById={pieceById} outfitById={outfitById} /></span>}
-            <span className={cn("num absolute top-0.5 left-0.5 rounded-sm px-1 text-xs leading-tight", modifiers.today ? "bg-foreground font-semibold text-background" : log ? "bg-background/85" : "text-muted-foreground")}>
+            <span className={cn("num absolute top-0.5 left-0.5 rounded-sm px-1 text-xs leading-tight", modifiers.today ? "bg-foreground font-semibold text-background" : log ? "bg-[#eef3f3]/95 text-[#0d1214]" : "text-muted-foreground")}>
               {day.date.getDate()}
             </span>
           </button>

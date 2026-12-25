@@ -58,7 +58,7 @@ export function GenerateOutfit({ pieces, aiEnabled, onUse }: { pieces: OutfitPie
           </DialogHeader>
 
           {aiEnabled && (
-            <div className="flex max-h-[62dvh] flex-col gap-4 overflow-y-auto">
+            <div className="flex max-h-[62dvh] flex-col gap-4 -m-1 overflow-y-auto p-1">
               <div className="grid grid-cols-2 gap-2">
                 <select aria-label="Occasion" className="field min-w-0 text-sm" value={occasion} onChange={(e) => setOccasion(e.target.value)}>
                   <option value="">Any occasion</option>

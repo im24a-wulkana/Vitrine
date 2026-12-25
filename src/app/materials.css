@@ -88,13 +88,25 @@ li:nth-child(6n) .frosted::after {
 }
 /* Sold: a ghost left in the case. The fog never fully lifts. */
 .ghost .photo {
-  opacity: 0.3;
+  opacity: 0.42;
 }
 .ghost.frosted::after {
   opacity: 0.95;
 }
 li:is(:hover, :has(:focus-visible)) .ghost.frosted::after {
   opacity: 0.45;
+}
+/* The nudge next to the folded search. It steps aside when the search opens. */
+.beside-search {
+  position: absolute;
+  inset: 0 0 0 3.5rem;
+  display: flex;
+  align-items: center;
+  transition: opacity var(--quick);
+}
+.search-box[data-open] + .beside-search {
+  visibility: hidden;
+  opacity: 0;
 }
 /* Anything drawn on the glass itself. */
 .on-glass {
@@ -134,9 +146,11 @@ li:is(:hover, :has(:focus-visible)) .ghost.frosted::after {
 
 /* Item detail: one piece under one light. */
 .relic {
-  background:
-    radial-gradient(58% 11% at 50% 91%, rgb(13 18 20 / 0.2), transparent 75%),
-    radial-gradient(85% 75% at 50% -4%, #ffffff 0, var(--case-top) 26%, var(--case-mid) 62%, #8f9da0 100%);
+  background: radial-gradient(78% 84% at 50% 4%, #ffffff 0, var(--case-top) 34%, var(--case-mid) 64%, #829093 100%);
+}
+.case.relic img.cutout {
+  padding: 3%;
+  filter: drop-shadow(0 1.5rem 1.25rem rgb(13 18 20 / 0.38));
 }
 
 /* The small printed card beside it. Paper is paper in both themes. */
@@ -336,7 +350,9 @@ li:is(:hover, :has(:focus-visible)) .ghost.frosted::after {
 }
 .shrine-name {
   position: absolute;
-  inset: auto 0 9%;
+  inset: auto 0 0;
+  padding: 30% 0 9%;
+  background: linear-gradient(transparent, rgb(13 18 20 / 0.62) 62%, rgb(13 18 20 / 0.78));
   color: #f3f8f8;
   font-family: var(--display);
   font-size: clamp(3.5rem, 9.5dvh, 5.25rem);

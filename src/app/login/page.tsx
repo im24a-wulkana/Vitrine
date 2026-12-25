@@ -9,7 +9,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <main className="hall">
       <div aria-hidden className="hall-dark -left-[17vmin]" />
       <div aria-hidden className="hall-dark -right-[15vmin]" />
-      <div aria-hidden className="hall-dark right-[24vmin] hidden lg:block" />
+      <div aria-hidden className="hall-dark right-[15vmin] hidden xl:block" />
       <div className="relative z-10 mx-auto grid w-full max-w-5xl content-center justify-items-center gap-x-24 gap-y-10 px-6 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] lg:grid-cols-[auto_18rem] lg:items-end lg:justify-start lg:pl-[8%]">
         <div className="shrine">
           <div className="shrine-case case relic">

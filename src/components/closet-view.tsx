@@ -181,7 +181,7 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
   const today = localDate();
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4 md:gap-5">
       <div className="flex flex-wrap items-end justify-between gap-x-3">
         <h1 className="page-title">Closet</h1>
         <div className="flex items-center gap-1">
@@ -201,7 +201,14 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-        <ExpandingSearch label="Search closet" value={query} onChange={setQuery} />
+        <div className="relative flex items-center">
+          <ExpandingSearch label="Search closet" value={query} onChange={setQuery} />
+          {unwornCount > 0 && (
+            <Link href="/insights" className="beside-search text-sm leading-tight text-muted-foreground underline underline-offset-4 hover:text-foreground">
+              <span><span className="num">{unwornCount}</span> not worn in 6+ months. Sell?</span>
+            </Link>
+          )}
+        </div>
         <Button type="button" variant="outline" aria-label={`Filters${activeFilters ? `, ${activeFilters} active` : ""}`} onClick={() => setFilterOpen(true)}>
           <SlidersHorizontal /> {activeFilters > 0 ? <span className="num">{activeFilters}</span> : "Filter"}
         </Button>
@@ -215,13 +222,6 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
         ))}
         <Glide active={tab} variant="line" />
       </nav>
-
-      {unwornCount > 0 && (
-        <Link href="/insights" className="notice">
-          <span><span className="num">{unwornCount}</span> not worn in 6+ months. Sell?</span>
-          <span className="underline underline-offset-4">Review</span>
-        </Link>
-      )}
 
       {message && (
         <p role="alert" className="warning flex items-center justify-between text-sm">
@@ -242,7 +242,7 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
           </CaseNotice>
         )
       ) : view === "grid" ? (
-        <ul className="relics mt-4">
+        <ul className="relics mt-1 md:mt-4">
           {visible.map((item) => {
             const image = primaryImage(item.item_images);
             const listing = openListing(item);
@@ -419,7 +419,7 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
             <DialogTitle>Filter</DialogTitle>
             <DialogDescription className="num">{visible.length} of {items.length} items</DialogDescription>
           </DialogHeader>
-          <div className="flex max-h-[65dvh] flex-col gap-5 overflow-y-auto">
+          <div className="flex max-h-[65dvh] flex-col gap-5 -m-1 overflow-y-auto p-1">
             <button type="button" className="chip shrink-0 self-start" data-active={filters.favorites} aria-pressed={filters.favorites} onClick={() => setFilters((f) => ({ ...f, favorites: !f.favorites }))}>
               <HeartIcon className="mr-1.5 size-3.5" /> Favorites
             </button>

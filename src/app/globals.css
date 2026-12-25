@@ -145,9 +145,12 @@
     border-radius: var(--radius);
     font-size: 0.875rem;
     white-space: nowrap;
+    flex-shrink: 0;
+    font-weight: 500;
     cursor: pointer;
   }
   .chip[data-active="true"] {
+    font-weight: 600;
     border-color: transparent;
     background: var(--metal);
     box-shadow: var(--metal-edge);
@@ -285,18 +288,41 @@ input[type="date"]::-webkit-date-and-time-value {
   text-align: left;
 }
 
+/* Text links look the same but answer to a finger-sized area. In a layer, so utilities still win. */
+@layer base {
+  @media (pointer: coarse) {
+    main a:not(p a, li:has(.frosted) a) {
+      position: relative;
+    }
+    main a:not(p a, li:has(.frosted) a)::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 2.75rem);
+      height: max(100%, 2.75rem);
+      translate: -50% -50%;
+    }
+  }
+}
+
 /* Fingers, not a mouse. */
 @media (pointer: coarse) {
   [data-slot="button"]:not([class*="absolute"]) {
+    min-width: 2.75rem;
     min-height: 2.75rem;
   }
   .chip {
+    min-width: 2.75rem;
     height: 2.75rem;
+    justify-content: center;
   }
   button:not(.switch, .hold *),
   select {
-    min-width: 2.75rem;
     min-height: 2.75rem;
+  }
+  button[aria-label]:not(.switch) {
+    min-width: 2.75rem;
   }
   nav a {
     min-height: 2.75rem;
@@ -323,4 +349,11 @@ input[type="date"]::-webkit-date-and-time-value {
 :where(a, button, summary, [tabindex="0"], [role="switch"]):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+/* Chips sit in rows that clip, so theirs is drawn inside. */
+.chip:focus-visible {
+  outline-offset: -4px;
+}
+.chip[data-active="true"]:focus-visible {
+  outline-color: var(--metal-ink);
 }

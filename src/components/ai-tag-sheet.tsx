@@ -30,7 +30,7 @@ export function AiTagSheet({ tags, onApply, onClose }: { tags: ItemTags; onApply
           <DialogDescription>Check these before applying. Anything blank, the AI wasn&apos;t sure about.</DialogDescription>
         </DialogHeader>
 
-        <div className="flex max-h-[62dvh] flex-col gap-4 overflow-y-auto">
+        <div className="flex max-h-[62dvh] flex-col gap-4 -m-1 overflow-y-auto p-1">
           <fieldset>
             <legend className="eyebrow mb-1.5">Category</legend>
             <div className="flex flex-wrap gap-1.5">
