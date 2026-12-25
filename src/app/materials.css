@@ -48,7 +48,7 @@ body::after {
   filter: drop-shadow(0 0.5rem 0.5rem rgb(13 18 20 / 0.32));
 }
 
-/* Condensation on the outside, and one strip of glare. Touching the glass clears it. */
+/* A little haze towards the edges, and one strip of glare. Touching the glass clears it. */
 .frosted::before,
 .frosted::after {
   content: "";
