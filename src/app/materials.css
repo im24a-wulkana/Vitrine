@@ -258,9 +258,9 @@ li:is(:hover, :has(:focus-visible)) .ghost.frosted::after {
 
 /* Login: a hall of closed cases ------------------------------------------- */
 .hall {
-  --case-h: min(62dvh, 40rem, 90vw);
+  --case-h: min(62dvh, 100dvh - 11.5rem, 40rem, 90vw);
   --case-w: calc(var(--case-h) * 0.625);
-  --case-gap: clamp(0.75rem, 1.8vw, 1.75rem);
+  --case-gap: clamp(0.625rem, 1.2vw, 1.25rem);
   display: grid;
   min-height: 100dvh;
   align-content: center;
@@ -270,13 +270,14 @@ li:is(:hover, :has(:focus-visible)) .ghost.frosted::after {
   background: #070a0b;
   color: #e6eced;
 }
-/* One row running off both sides of the screen. The coat stands closest, the rest step back from it. */
+/* One row running off both sides of the screen. The coat stands closest, the rest step back and turn in towards you. */
 .hall-row {
   display: flex;
   min-width: 0;
   align-items: center;
   justify-content: center;
   gap: var(--case-gap);
+  perspective: 1500px;
 }
 .hall-case {
   position: relative;
@@ -284,18 +285,34 @@ li:is(:hover, :has(:focus-visible)) .ghost.frosted::after {
   height: calc(var(--case-h) * var(--step, 1));
   flex-shrink: 0;
   border: 1px solid;
-  border-color: #4c585c #1b2325 #1b2325 #2d383b;
+  border-color: #566367 #1b2325 #1b2325 #333f42;
   background: #070a0b center / cover;
-  filter: brightness(calc(1 - var(--far) * 0.13));
 }
-/* Light on the floor in front of each case. */
+.hall-case:nth-child(-n + 3) {
+  transform: rotateY(calc(var(--far) * 13deg));
+  transform-origin: 100% 50%;
+}
+.hall-case:nth-child(n + 5) {
+  transform: rotateY(calc(var(--far) * -13deg));
+  transform-origin: 0 50%;
+}
+/* Turning brings the outer edges forward, so the far cases need more room. */
+.hall-case:nth-child(-n + 2) {
+  margin-right: 1.25rem;
+}
+.hall-case:nth-child(n + 6) {
+  margin-left: 1.25rem;
+}
+/* The same picture, faint and upside down in the polished floor. */
 .hall-case::after {
   content: "";
   position: absolute;
-  inset: calc(100% + 1px) 0 auto;
-  height: 22%;
-  background: linear-gradient(180deg, rgb(176 200 205 / 0.08), transparent 85%);
-  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  inset: calc(100% + 3px) 0 auto;
+  height: 100%;
+  background: inherit;
+  opacity: 0.5;
+  transform: scaleY(-1);
+  mask-image: linear-gradient(0deg, #000, transparent 26%);
   pointer-events: none;
 }
 .hall-case[data-far="1"] {
@@ -316,14 +333,16 @@ li:is(:hover, :has(:focus-visible)) .ghost.frosted::after {
     display: none;
   }
 }
-.hall-glass {
+/* Cases further out get less light. */
+.hall-shade {
   position: absolute;
   inset: 0;
-  background: center / cover;
-  transition: opacity 2200ms var(--settle) calc(var(--far) * 180ms);
+  background: #070a0b;
+  opacity: calc(var(--far) * 0.12);
+  transition: opacity 1600ms var(--settle) calc(var(--far) * 160ms);
 }
-/* Reaching for the way in clears the glass, from the coat outwards. */
-.hall:has(.cta:is(:hover, :focus-visible, :active, :disabled)) .hall-glass {
+/* Reaching for the way in brings the lights up, from the coat outwards. */
+.hall:has(.cta:is(:hover, :focus-visible, :active, :disabled)) .hall-shade {
   opacity: 0;
 }
 .hall-door {
@@ -427,7 +446,7 @@ li:is(:hover, :has(:focus-visible)) .ghost.frosted::after {
     opacity: 0.45;
   }
   .frosted::after,
-  .hall-glass {
+  .hall-shade {
     transition: none;
   }
 }

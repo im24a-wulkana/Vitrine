@@ -1,43 +1,36 @@
 import type { CSSProperties } from "react";
-import bagDry from "./cases/bag-dry.webp";
-import bagWet from "./cases/bag-wet.webp";
-import coatDry from "./cases/coat-dry.webp";
-import coatWet from "./cases/coat-wet.webp";
-import knitDry from "./cases/knit-dry.webp";
-import knitWet from "./cases/knit-wet.webp";
-import leatherDry from "./cases/leather-dry.webp";
-import leatherWet from "./cases/leather-wet.webp";
-import scarfDry from "./cases/scarf-dry.webp";
-import scarfWet from "./cases/scarf-wet.webp";
-import shirtDry from "./cases/shirt-dry.webp";
-import shirtWet from "./cases/shirt-wet.webp";
-import trousersDry from "./cases/trousers-dry.webp";
-import trousersWet from "./cases/trousers-wet.webp";
+import bag from "./cases/bag.webp";
+import coat from "./cases/coat.webp";
+import knit from "./cases/knit.webp";
+import leather from "./cases/leather.webp";
+import scarf from "./cases/scarf.webp";
+import shirt from "./cases/shirt.webp";
+import trousers from "./cases/trousers.webp";
 import { LoginForm } from "./login-form";
 
 export const metadata = { title: "Sign in" };
 
 /** Left to right. The coat hangs in the middle. */
 const CASES = [
-  { name: "bag", dry: bagDry, wet: bagWet },
-  { name: "shirt", dry: shirtDry, wet: shirtWet },
-  { name: "trousers", dry: trousersDry, wet: trousersWet },
-  { name: "coat", dry: coatDry, wet: coatWet },
-  { name: "leather", dry: leatherDry, wet: leatherWet },
-  { name: "knit", dry: knitDry, wet: knitWet },
-  { name: "scarf", dry: scarfDry, wet: scarfWet },
+  { name: "bag", picture: bag },
+  { name: "shirt", picture: shirt },
+  { name: "trousers", picture: trousers },
+  { name: "coat", picture: coat },
+  { name: "leather", picture: leather },
+  { name: "knit", picture: knit },
+  { name: "scarf", picture: scarf },
 ];
 const MIDDLE = 3;
 
-/** A hall of closed cases, one piece in each, behind wet glass. */
+/** A curved front of closed cases, one piece in each. */
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
   const { google } = await searchParams;
   return (
     <main className="hall">
       <div aria-hidden className="hall-row">
-        {CASES.map(({ name, dry, wet }, i) => (
-          <div key={name} className="hall-case" data-far={Math.abs(i - MIDDLE)} style={{ "--far": Math.abs(i - MIDDLE), backgroundImage: `url(${dry.src})` } as CSSProperties}>
-            <div className="hall-glass" style={{ backgroundImage: `url(${wet.src})` }} />
+        {CASES.map(({ name, picture }, i) => (
+          <div key={name} className="hall-case" data-far={Math.abs(i - MIDDLE)} style={{ "--far": Math.abs(i - MIDDLE), backgroundImage: `url(${picture.src})` } as CSSProperties}>
+            <div className="hall-shade" />
           </div>
         ))}
       </div>
