@@ -48,50 +48,63 @@ const WEATHER_ICONS: Record<WeatherKind, typeof Sun> = { clear: Sun, cloud: Clou
 function WeatherBanner({ weather, city, hasLocation }: { weather: Weather | null; city: string | null; hasLocation: boolean }) {
   const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
+  const [finding, setFinding] = useState(false);
   const [pending, start] = useTransition();
 
   function useBrowserLocation() {
     if (!navigator.geolocation) return setMessage("This browser can't share its location. Set a city in Settings.");
     setMessage("Finding you…");
+    setFinding(true);
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        setFinding(false);
         start(async () => {
           const res = await setLocation({ city: null, lat: position.coords.latitude, lon: position.coords.longitude });
-          setMessage(res.ok ? null : res.error);
+          setMessage(res.ok ? "Location updated." : res.error);
           router.refresh();
         });
       },
-      () => setMessage("Couldn't get your location. Set a city in Settings instead."),
-      { timeout: 8000, maximumAge: 600000 },
+      () => {
+        setFinding(false);
+        setMessage("Couldn't get your location. Set a city in Settings instead.");
+      },
+      { timeout: 10000, maximumAge: 0 },
     );
   }
+
+  const busy = finding || pending;
+  const actions = (
+    <span className="flex items-center gap-4">
+      <button type="button" disabled={busy} className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4 disabled:opacity-60" onClick={useBrowserLocation}>
+        {busy ? <Loader2 className="size-3.5 animate-spin" /> : <MapPin className="size-3.5" />} {hasLocation ? "Update location" : "Use my location"}
+      </button>
+      <Link href="/settings" className="inline-flex min-h-11 items-center underline underline-offset-4">{hasLocation ? "Change city" : "Set a city"}</Link>
+    </span>
+  );
 
   if (weather) {
     const Icon = WEATHER_ICONS[weatherKind(weather.code)];
     return (
-      <section aria-label="Today's weather" className="notice !justify-start">
-        <Icon className="size-6 shrink-0" strokeWidth={1.5} />
-        <p className="num text-2xl leading-none">{weather.temp}°</p>
-        <p className="min-w-0 flex-1 truncate text-sm">
-          {weather.label}
-          {city && <span className="text-muted-foreground"> · {city}</span>}
-        </p>
-        <p className="num shrink-0 text-xs text-muted-foreground">{weather.low}° / {weather.high}°</p>
+      <section aria-label="Today's weather" className="notice flex-wrap !gap-y-0">
+        <div className="flex min-h-11 min-w-0 flex-1 basis-72 items-center gap-3">
+          <Icon className="size-6 shrink-0" strokeWidth={1.5} />
+          <p className="num text-2xl leading-none">{weather.temp}°</p>
+          <p className="min-w-0 truncate text-sm">
+            {weather.label}
+            <span className="text-muted-foreground"> · {city ?? "Your saved location"}</span>
+          </p>
+          <p className="num ml-auto shrink-0 text-xs text-muted-foreground sm:ml-0">{weather.low}° / {weather.high}°</p>
+        </div>
+        <div className="text-sm">{actions}</div>
+        <p role="status" className="basis-full text-sm text-muted-foreground empty:hidden">{message}</p>
       </section>
     );
   }
 
   return (
     <section aria-label="Weather" className="notice flex-wrap">
-      <p className="min-w-0">{message ?? (hasLocation ? "Weather isn't available right now." : "Add your location to see the weather.")}</p>
-      {!hasLocation && (
-        <span className="flex items-center gap-3">
-          <button type="button" disabled={pending} className="inline-flex items-center gap-1 underline underline-offset-4" onClick={useBrowserLocation}>
-            <MapPin className="size-3.5" /> Use my location
-          </button>
-          <Link href="/settings" className="underline underline-offset-4">Set a city</Link>
-        </span>
-      )}
+      <p role="status" className="min-w-0">{message ?? (hasLocation ? "Weather isn't available right now." : "Add your location to see the weather.")}</p>
+      {actions}
     </section>
   );
 }
