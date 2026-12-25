@@ -28,7 +28,7 @@ export default async function EditItemPage({
     <div className="mx-auto flex max-w-lg flex-col gap-8">
       <h1 className="page-title">Edit item</h1>
       {photosFailed && (
-        <p role="alert" className="border border-foreground px-3 py-2 text-sm font-medium">
+        <p role="alert" className="warning text-sm font-medium">
           The item was saved, but {photosFailed} photo(s) failed to upload. Add them again below.
         </p>
       )}

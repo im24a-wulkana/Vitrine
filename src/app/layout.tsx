@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Inter_Tight } from "next/font/google";
+import { Familjen_Grotesk, Grenze_Gotisch } from "next/font/google";
 import { KeyboardWatcher } from "@/components/phone-shell";
 import { ServiceWorker } from "@/components/service-worker";
+import { ROOM_COLOR } from "@/lib/theme";
 import "./globals.css";
 
-// A tight neo-grotesque in the Helvetica tradition, for the look of Hedi Slimane-era fashion campaigns.
-const sans = Inter_Tight({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Thin blackletter that still reads as plain words, for titles and brand names.
+const display = Grenze_Gotisch({ variable: "--font-display", subsets: ["latin", "latin-ext"] });
+// Everything you have to read, with digits that line up.
+const data = Familjen_Grotesk({ variable: "--font-data", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
   title: { default: "Vitrine", template: "%s · Vitrine" },
@@ -39,7 +41,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050505",
+  themeColor: ROOM_COLOR.dark,
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -47,7 +49,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`dark ${sans.variable} ${geistMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`dark ${display.variable} ${data.variable}`}>
       <head>
         {/* Runs before first paint, so a saved light theme never flashes dark. */}
         <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("vitrine.theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}` }} />

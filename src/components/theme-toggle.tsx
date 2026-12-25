@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 import { saveTheme } from "@/lib/actions/records";
 import { inkFrames } from "@/lib/ink";
+import { ROOM_COLOR } from "@/lib/theme";
 
 function subscribeToTheme(listener: () => void) {
   const observer = new MutationObserver(listener);
@@ -23,7 +24,7 @@ function wipe(x: number, y: number, change: () => void) {
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
   transition.ready
-    .then(() => root.animate({ clipPath: inkFrames(x, y, window.innerWidth, window.innerHeight) }, { duration: 620, pseudoElement: "::view-transition-new(root)" }))
+    .then(() => root.animate({ clipPath: inkFrames(x, y, window.innerWidth, window.innerHeight) }, { duration: 900, pseudoElement: "::view-transition-new(root)" }))
     .catch(() => {});
   transition.finished.finally(() => root.classList.remove("theme-switching"));
 }
@@ -38,7 +39,7 @@ export function ThemeToggle() {
     wipe(icon.x + icon.width / 2, icon.y + icon.height / 2, () => document.documentElement.classList.toggle("dark", next));
     window.localStorage.setItem("vitrine.theme", next ? "dark" : "light");
     void saveTheme(next ? "dark" : "light");
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next ? "#050505" : "#f5f5f5");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", ROOM_COLOR[next ? "dark" : "light"]);
   }
 
   return (

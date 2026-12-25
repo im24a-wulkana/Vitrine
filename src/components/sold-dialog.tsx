@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Delta } from "@/components/delta";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { confirmDelisted } from "@/lib/actions/business";
 import { recordSale } from "@/lib/actions/sales";
-import { localDate, money, signedMoney } from "@/lib/format";
+import { localDate, money } from "@/lib/format";
 import { feeFor, netProfit } from "@/lib/metrics";
 import type { Platform } from "@/lib/types";
 
@@ -219,7 +220,7 @@ export function SoldDialog({ target, platforms, onClose }: Props) {
           <div className="border-t pt-3" aria-live="polite">
             <div className="flex items-baseline justify-between">
               <span className="eyebrow">Net profit</span>
-              <span className="num text-3xl">{signedMoney(net)}</span>
+              <Delta value={net} className="text-4xl tracking-tight" />
             </div>
             <p className="num mt-1 text-right text-xs text-muted-foreground">after {money(Number(target?.buy_price_chf ?? 0))} cost</p>
           </div>

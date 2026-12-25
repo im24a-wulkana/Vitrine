@@ -1,0 +1,422 @@
+/* Glass, chrome, fog and paper. Built from the values in tokens.css. */
+
+/* The room: light falling off from above, and grain. Behind everything, so it never tints a photo. */
+html {
+  background: var(--background);
+}
+body {
+  background: none;
+}
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  background: radial-gradient(80rem 36rem at 62% -12rem, var(--room-light), transparent 70%);
+}
+body::after {
+  background: url("./materials/grain.png");
+  opacity: var(--grain);
+}
+
+/* A lit display case ------------------------------------------------------ */
+.case {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid;
+  border-color: var(--chrome-lit) var(--chrome-shade) var(--chrome-shade) var(--chrome-lit);
+  border-radius: var(--radius);
+  background: radial-gradient(130% 85% at 50% -8%, var(--case-top) 0, var(--case-mid) 52%, var(--case-floor) 100%);
+  color: var(--case-ink);
+}
+.case .eyebrow {
+  color: var(--case-ink-soft);
+}
+/* Ordinary photos dissolve into the case light at the edges. Their middle is left alone. */
+.case img.object-cover {
+  mask-image: linear-gradient(90deg, transparent, #000 11%, #000 89%, transparent), linear-gradient(transparent, #000 9%, #000 88%, transparent);
+  mask-composite: intersect;
+}
+/* Cutouts stand in the light, with a shadow under them. */
+.case img.cutout {
+  object-fit: contain;
+  padding: 9% 9% 11%;
+  filter: drop-shadow(0 0.5rem 0.5rem rgb(13 18 20 / 0.32));
+}
+
+/* Condensation on the outside, and one strip of glare. Touching the glass clears it. */
+.frosted::before,
+.frosted::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.frosted::before {
+  background: linear-gradient(104deg, transparent 38%, rgb(255 255 255 / 0.2) 47%, rgb(255 255 255 / 0.05) 53%, transparent 62%);
+}
+.frosted::after {
+  background: url("./materials/frost.webp") center / cover;
+  opacity: var(--frost);
+  transition: opacity var(--thaw) var(--settle);
+}
+:is(li, a, button):is(:active, :focus-visible, :has(:focus-visible)) > .frosted::after,
+:is(li, a, button):is(:active, :focus-visible) .frosted::after,
+[aria-pressed="true"] > .frosted::after {
+  opacity: 0;
+  transition-duration: 450ms;
+}
+@media (hover: hover) {
+  li:hover .frosted::after {
+    opacity: 0;
+  }
+}
+/* The same fog, turned over, so no two neighbours match. */
+li:nth-child(2n) .frosted::after {
+  transform: scaleX(-1);
+}
+li:nth-child(3n) .frosted::after {
+  transform: scaleY(-1);
+}
+li:nth-child(6n) .frosted::after {
+  transform: scale(-1);
+}
+/* Sold: a ghost left in the case. The fog never fully lifts. */
+.ghost .photo {
+  opacity: 0.3;
+}
+.ghost.frosted::after {
+  opacity: 0.95;
+}
+li:is(:hover, :has(:focus-visible)) .ghost.frosted::after {
+  opacity: 0.45;
+}
+/* Anything drawn on the glass itself. */
+.on-glass {
+  z-index: 2;
+}
+.fog-spot {
+  color: var(--case-ink);
+  background: radial-gradient(circle, rgb(236 242 242 / 0.92) 32%, rgb(236 242 242 / 0.5) 48%, transparent 68%);
+}
+
+/* Items stand a little off the grid. */
+.relics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-relic-y) var(--gap-relic-x);
+  padding-bottom: var(--stagger);
+}
+.relics > li {
+  position: relative;
+}
+@media (max-width: 1023px) {
+  .relics > li:nth-child(even) {
+    top: var(--stagger);
+  }
+}
+@media (min-width: 1024px) {
+  .relics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .relics > li:nth-child(3n + 2) {
+    top: var(--stagger);
+  }
+  .relics > li:nth-child(3n) {
+    top: calc(var(--stagger) * 0.35);
+  }
+}
+
+/* Item detail: one piece under one light. */
+.relic {
+  background:
+    radial-gradient(58% 11% at 50% 91%, rgb(13 18 20 / 0.2), transparent 75%),
+    radial-gradient(85% 75% at 50% -4%, #ffffff 0, var(--case-top) 26%, var(--case-mid) 62%, #8f9da0 100%);
+}
+
+/* The small printed card beside it. Paper is paper in both themes. */
+.placard {
+  --foreground: #0d1214;
+  --muted-foreground: #465154;
+  --border: #c3cccd;
+  --ring: #0d1214;
+  max-width: 27rem;
+  padding: 1.5rem 1.5rem 1.375rem;
+  border-radius: 1px;
+  background: #eef2f1;
+  color: var(--foreground);
+  box-shadow:
+    0 1px 0 #ffffff inset,
+    0 1px 2px rgb(0 0 0 / 0.4),
+    0 1.25rem 2.5rem -1rem rgb(0 0 0 / 0.55);
+}
+.placard dl {
+  font-size: 0.875rem;
+}
+.placard dl > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.3125rem 0;
+}
+.placard dt {
+  color: var(--muted-foreground);
+}
+
+/* Metal: main buttons, the chosen option, the marker behind it. */
+.metal {
+  background: var(--metal);
+  color: var(--metal-ink);
+  box-shadow: var(--metal-edge);
+}
+@media (hover: hover) {
+  .metal:hover {
+    filter: brightness(1.07);
+  }
+}
+/* Real glass, for what floats over the page: the tab bar, menus and sheets. */
+.glass {
+  background: color-mix(in srgb, var(--popover) 78%, transparent);
+  backdrop-filter: blur(var(--blur-glass)) saturate(1.1);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+/* What needs you. */
+.lamp {
+  display: inline-grid;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  place-items: center;
+  padding: 0 0.25rem;
+  border-radius: 1px;
+  background: var(--lamp);
+  color: var(--lamp-ink);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+/* Where you are: a short length of lit tube. */
+.nav-line,
+.tab-line {
+  position: relative;
+}
+.nav-line[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset: 24% auto 24% -0.625rem;
+  width: 2px;
+  background: var(--lamp);
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--lamp) 55%, transparent);
+}
+.tab-line[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 32% auto;
+  height: 2px;
+  background: var(--lamp);
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--lamp) 55%, transparent);
+}
+:root:not(.dark) :is(.nav-line, .tab-line)::before {
+  outline: 1px solid var(--foreground);
+}
+/* A quiet line that can be tapped, between two hairlines. */
+.notice {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-block: 1px solid var(--border);
+  font-size: 0.9375rem;
+}
+/* Something you have to read. */
+.warning {
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--foreground);
+  border-radius: var(--radius);
+}
+
+/* Up or down, by shape and sign as well as shade. */
+.delta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28em;
+  white-space: nowrap;
+}
+.delta > svg {
+  width: 0.5em;
+  height: 0.5em;
+  flex-shrink: 0;
+  translate: 0 -0.08em;
+}
+.delta[data-down] {
+  color: var(--muted-foreground);
+}
+
+/* Login: the closed case --------------------------------------------------- */
+.hall {
+  position: relative;
+  display: grid;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #070a0b;
+  color: #e6eced;
+}
+/* The empty cases further down the hall. */
+.hall-dark {
+  position: absolute;
+  top: 17dvh;
+  width: 26vmin;
+  height: 50dvh;
+  border: 1px solid #1c2426;
+  background: linear-gradient(180deg, #11181a, #080b0c);
+}
+.shrine {
+  position: relative;
+  width: min(72vw, 21rem, 46dvh);
+  aspect-ratio: 5 / 8;
+}
+/* What spills out of it. */
+.shrine::before {
+  content: "";
+  position: absolute;
+  inset: -45% -75%;
+  background: radial-gradient(closest-side, rgb(190 212 216 / 0.24), rgb(190 212 216 / 0.07) 55%, transparent);
+  animation: tube 7s 1 both;
+}
+.shrine::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% + 1px) 0 auto;
+  height: 46%;
+  background: linear-gradient(180deg, rgb(206 222 225 / 0.3), transparent 85%);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  animation: tube 7s 1 both;
+}
+.shrine-case {
+  position: absolute;
+  inset: 0;
+  animation: tube 7s 1 both;
+}
+.shrine-tube {
+  position: absolute;
+  inset: 1.6% 14% auto;
+  height: 3px;
+  background: #f6fadd;
+  box-shadow: 0 0 14px 3px rgb(234 244 186 / 0.75);
+}
+.shrine .shrine-case {
+  background:
+    linear-gradient(90deg, rgb(13 18 20 / 0.34), transparent 22%, transparent 78%, rgb(13 18 20 / 0.34)),
+    radial-gradient(95% 62% at 50% 0, #ffffff 0, #dbe4e5 30%, #93a1a4 68%, #3d494c 100%);
+}
+.shrine-relic {
+  position: absolute;
+  inset: 9% 10% 8%;
+  width: 80%;
+  height: 83%;
+}
+.shrine-frost {
+  position: absolute;
+  inset: 0;
+  background: url("./materials/frost.webp") center / cover;
+  transition: opacity 2200ms var(--settle);
+}
+.shrine-frost + .shrine-frost {
+  opacity: 0.45;
+  transform: scale(-1, 1);
+}
+/* Reaching for the way in warms the glass. */
+.hall:has(.cta:is(:hover, :focus-visible, :active, :disabled)) .shrine-frost {
+  opacity: 0.12;
+}
+.shrine-name {
+  position: absolute;
+  inset: auto 0 9%;
+  color: #f3f8f8;
+  font-family: var(--display);
+  font-size: clamp(3.5rem, 9.5dvh, 5.25rem);
+  font-weight: 200;
+  line-height: 1;
+  text-align: center;
+}
+/* One stutter as it comes on, then it holds. */
+@keyframes tube {
+  0% {
+    opacity: 0;
+  }
+  4% {
+    opacity: 0.75;
+  }
+  6% {
+    opacity: 0.2;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  14% {
+    opacity: 0.55;
+  }
+  30%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Waiting, missing, broken -------------------------------------------------- */
+.dead-case {
+  width: 8.5rem;
+  aspect-ratio: 3 / 4;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--foreground) 10%, transparent), transparent 70%);
+}
+.dead-case[data-waking] {
+  position: relative;
+  overflow: hidden;
+}
+.dead-case[data-waking]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(130% 85% at 50% -8%, var(--case-top), var(--case-mid) 52%, var(--case-floor));
+  animation: waking 2600ms var(--sink) infinite alternate;
+}
+@keyframes waking {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+/* A page arrives already readable, then settles. */
+.app-main > * {
+  animation: settle 700ms var(--settle);
+}
+@keyframes settle {
+  from {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shrine::before,
+  .shrine::after,
+  .shrine-case,
+  .app-main > * {
+    animation: none;
+  }
+  .dead-case[data-waking]::after {
+    animation: none;
+    opacity: 0.45;
+  }
+  .frosted::after,
+  .shrine-frost {
+    transition: none;
+  }
+}

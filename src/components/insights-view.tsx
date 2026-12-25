@@ -12,7 +12,7 @@ function WearList({ title, rows }: { title: string; rows: RankedItem[] }) {
     <section>
       <h2 className="eyebrow border-b pb-2">{title}</h2>
       {rows.length === 0 ? (
-        <p className="py-3 text-sm text-muted-foreground">Nothing logged yet.</p>
+        <p className="py-3 text-sm text-muted-foreground">Nothing logged. Wear something.</p>
       ) : (
         <ol>
           {rows.map(({ item, wears, costPerWear }) => (
@@ -45,8 +45,8 @@ function Breakdown({ title, rows }: { title: string; rows: Share[] }) {
         {rows.map((row) => (
           <li key={row.name} className="grid grid-cols-[6rem_minmax(0,1fr)_5rem] items-center gap-2 text-sm">
             <span className="truncate">{row.name}</span>
-            <span aria-hidden className="block h-2 rounded-full bg-muted">
-              <span className="block h-full rounded-full bg-foreground" style={{ width: `${(row.count / largest) * 100}%` }} />
+            <span aria-hidden className="block h-2 border border-input p-px">
+              <span className="block h-full bg-foreground" style={{ width: `${(row.count / largest) * 100}%` }} />
             </span>
             <span className="num text-right text-xs text-muted-foreground">{row.count} · {percent(row.share)}</span>
           </li>

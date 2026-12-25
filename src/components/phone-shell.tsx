@@ -74,7 +74,7 @@ export function InstallHint() {
   const [dismissed, setDismissed] = useState(false);
   if (!eligible || dismissed) return null;
   return (
-    <div className="mb-4 flex items-start gap-2 rounded-lg border p-3 text-sm md:hidden">
+    <div className="mb-4 flex items-start gap-2 border-y py-3 text-sm md:hidden">
       <p className="min-w-0 flex-1">
         <span className="font-medium">Use Vitrine like an app.</span> Tap Share in Safari, then Add to Home Screen. Notifications only work from there.
       </p>

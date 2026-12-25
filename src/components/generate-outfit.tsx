@@ -38,7 +38,7 @@ export function GenerateOutfit({ pieces, aiEnabled, onUse }: { pieces: OutfitPie
     <>
       <button
         type="button"
-        className="fab fixed right-4 z-20 inline-flex h-14 items-center gap-2 rounded-full bg-foreground pr-5 pl-4 text-sm font-medium text-background shadow-lg md:bottom-8"
+        className="fab fixed right-4 z-20 inline-flex h-14 items-center gap-2 metal rounded-lg pr-5 pl-4 text-sm font-medium md:bottom-8"
         onClick={() => {
           setOpen(true);
           setResult(null);
@@ -77,7 +77,7 @@ export function GenerateOutfit({ pieces, aiEnabled, onUse }: { pieces: OutfitPie
                       const piece = byId.get(id);
                       const image = primaryImage(piece?.item_images);
                       return (
-                        <li key={id} className="aspect-[3/4] h-36 shrink-0 overflow-hidden rounded-lg bg-muted">
+                        <li key={id} className="aspect-[3/4] h-36 shrink-0 case">
                           {image && <Photo src={image} alt={piece?.name ?? ""} className={`size-full ${imageFitClass(piece?.item_images)}`} />}
                         </li>
                       );

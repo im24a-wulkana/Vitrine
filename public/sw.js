@@ -1,6 +1,6 @@
 // Vitrine service worker. It caches only static assets and the offline page.
 // Pages and API responses hold private data, so they always come from the network.
-const CACHE = "vitrine-v2";
+const CACHE = "vitrine-v3";
 const PRECACHE = ["/offline", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {

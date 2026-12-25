@@ -63,12 +63,12 @@ function SaleRow({ sale }: { sale: ShippingSale }) {
 
   return (
     <li className="flex gap-3 border-b py-3">
-      <Link href={`/items/${sale.item_id}`} aria-label={sale.items.name} className="block h-24 w-[4.5rem] shrink-0 overflow-hidden rounded-md bg-muted">
+      <Link href={`/items/${sale.item_id}`} aria-label={sale.items.name} className="block h-24 w-[4.5rem] shrink-0 case">
         {image && <Photo src={image} alt="" loading="lazy" className={`size-full ${imageFitClass(sale.items.item_images)}`} />}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div>
-          <p className="eyebrow truncate">{sale.items.brand} · {sale.platform}</p>
+          <p className="truncate text-sm text-muted-foreground"><span className="brand text-foreground">{sale.items.brand}</span> · {sale.platform}</p>
           <Link href={`/items/${sale.item_id}`} className="block truncate py-1 text-sm">{sale.items.name}</Link>
           <p className="num text-xs text-muted-foreground">Sold {shortDate(sale.sold_at)}</p>
         </div>
@@ -105,7 +105,7 @@ export function ShippingView({ sales, reminders }: { sales: ShippingSale[]; remi
       <h1 className="page-title">Shipping</h1>
 
       {reminders.length > 0 && (
-        <section className="rounded-lg border border-foreground p-3">
+        <section className="warning">
           <h2 className="text-sm font-medium">Sold, but still live elsewhere</h2>
           <ul className="mt-1">
             {reminders.map((r) => (
@@ -121,14 +121,14 @@ export function ShippingView({ sales, reminders }: { sales: ShippingSale[]; remi
       <div>
         <nav aria-label="Shipping status" className="no-scrollbar relative -mx-4 flex gap-5 overflow-x-auto border-b px-4 md:mx-0 md:px-0">
           {TABS.map(([value, label]) => (
-            <button key={value} type="button" aria-pressed={tab === value} data-glide={tab === value ? "on" : "off"} onClick={() => setTab(value)} className={`eyebrow -mb-px border-b-2 py-2.5 whitespace-nowrap ${tab === value ? "border-foreground text-foreground" : "border-transparent"}`}>
+            <button key={value} type="button" aria-pressed={tab === value} data-glide={tab === value ? "on" : "off"} onClick={() => setTab(value)} className={`-mb-px min-h-11 border-b whitespace-nowrap ${tab === value ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}>
               {label} <span className="num"><Odometer value={count(value)} /></span>
             </button>
           ))}
           <Glide active={tab} variant="line" />
         </nav>
         {visible.length === 0 ? (
-          <p className="py-10 text-muted-foreground">{tab === "to_ship" ? "Nothing to ship." : "Nothing here."}</p>
+          <p className="py-10 text-muted-foreground">{tab === "to_ship" ? "Nothing to ship. Quiet out there." : "Nothing here."}</p>
         ) : (
           <ul>{visible.map((sale) => <SaleRow key={sale.id} sale={sale} />)}</ul>
         )}

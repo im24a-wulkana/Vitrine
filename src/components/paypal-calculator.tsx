@@ -117,7 +117,7 @@ export function PaypalCalculator({ defaultHome }: { defaultHome: string }) {
 
       <section aria-live="polite">
         <p className="eyebrow">{receiving ? `You end up with, ${home}` : `You're charged, ${home}`}</p>
-        <p className="num mt-1 text-6xl leading-none tracking-tight">{money(receiving ? receipt.netHome : payment.chargedHome)}</p>
+        <p className="figure mt-2">{money(receiving ? receipt.netHome : payment.chargedHome)}</p>
         {value > 0 && rate > 0 && (
           <dl className="num mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
             <dt className="text-muted-foreground">At the market rate</dt>

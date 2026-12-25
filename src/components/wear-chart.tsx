@@ -21,8 +21,8 @@ export function WearChart({ wears }: { wears: { worn_on: string }[] }) {
         {points.map((p) => (
           <li key={p.key} title={`${p.key}: ${p.count}`} className="flex flex-col items-center justify-end gap-1">
             <span className="sr-only">{p.key}: {p.count} wears</span>
-            <span aria-hidden className="w-full rounded-t-sm bg-foreground" style={{ height: `${(p.count / max) * 100}%`, minHeight: 1, opacity: p.count ? 1 : 0.2 }} />
-            <span aria-hidden className="num text-[10px] text-muted-foreground">{p.label}</span>
+            <span aria-hidden className="w-full bg-foreground" style={{ height: `${(p.count / max) * 100}%`, minHeight: 1, opacity: p.count ? 1 : 0.2 }} />
+            <span aria-hidden className="num text-xs text-muted-foreground">{p.label}</span>
           </li>
         ))}
       </ul>

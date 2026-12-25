@@ -140,7 +140,7 @@ export function ImportView() {
       )}
 
       {requiredMapped && invalid.length > 0 && (
-        <div className="border border-foreground p-3 text-sm">
+        <div className="warning text-sm">
           <p className="font-medium"><span className="num">{invalid.length}</span> {invalid.length === 1 ? "row" : "rows"} will be skipped</p>
           <ul className="num mt-2 max-h-48 overflow-y-auto text-xs">
             {invalid.slice(0, 50).map((row) => <li key={row.line}>Line {row.line}: {row.errors.join("; ")}</li>)}

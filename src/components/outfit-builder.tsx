@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { CaseNotice } from "@/components/case-notice";
 import { FoldRow, useDeletableRows } from "@/components/fx/deletable-rows";
 import { HoldButton } from "@/components/fx/hold-button";
 import { Photo } from "@/components/fx/photo";
@@ -73,7 +74,7 @@ export function OutfitBuilder({ pieces, outfits, startWith, aiEnabled = false }:
       </header>
       {error && <p role="alert" className="text-sm font-medium">{error}</p>}
       {rows.length === 0 ? (
-        <p className="py-12 page-title">No outfits yet.</p>
+        <CaseNotice title="Nobody&#39;s dressed."><p>Put a few pieces together and they&apos;ll hang here.</p></CaseNotice>
       ) : (
         <ul className="flex flex-col">
           {rows.map((outfit) => {
@@ -84,18 +85,18 @@ export function OutfitBuilder({ pieces, outfits, startWith, aiEnabled = false }:
               <FoldRow key={outfit.id} leaving={isLeaving(outfit.id)}>
                 <div className="pb-8">
                 <div className="mb-2 flex items-baseline justify-between gap-3">
-                  <h2 className="min-w-0 truncate text-xl font-bold tracking-tight uppercase">{outfit.name}</h2>
+                  <h2 className="min-w-0 truncate brand text-3xl">{outfit.name}</h2>
                   {outfit.occasion && <span className="eyebrow shrink-0">{outfit.occasion}</span>}
                 </div>
                 {outfit.mode === "canvas" ? (
-                  <CanvasPreview items={outfit.outfit_items} pieceFor={(id) => byId.get(id)} className="h-72 max-w-full rounded-lg" />
+                  <CanvasPreview items={outfit.outfit_items} pieceFor={(id) => byId.get(id)} className="h-72 max-w-full" />
                 ) : (
                   <div tabIndex={0} role="group" aria-label={`Pieces in ${outfit.name}`} className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 md:mx-0 md:px-0">
                     {inOrder.map(({ item_id }) => {
                       const piece = byId.get(item_id);
                       const image = primaryImage(piece?.item_images);
                       return (
-                        <div key={item_id} className="aspect-[3/4] h-40 shrink-0 overflow-hidden rounded-lg bg-muted">
+                        <div key={item_id} className="aspect-[3/4] h-40 shrink-0 case">
                           {image && <Photo src={image} alt={piece?.name ?? ""} loading="lazy" className={`size-full ${imageFitClass(piece?.item_images)}`} />}
                         </div>
                       );

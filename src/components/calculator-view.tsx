@@ -35,7 +35,7 @@ export function CalculatorView({ platforms, comps }: { platforms: Platform[]; co
 
       <section aria-live="polite">
         <p className="eyebrow">Pay up to, CHF</p>
-        <p className="num mt-1 text-6xl leading-none tracking-tight">{money(maxBuy)}</p>
+        <p className="figure mt-2">{money(maxBuy)}</p>
         {salePrice > 0 && (
           <dl className="num mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
             <dt className="text-muted-foreground">Fees</dt><dd className="text-right">{money(fee)}</dd>

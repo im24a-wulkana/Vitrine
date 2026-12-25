@@ -102,7 +102,7 @@ export default function OutfitCanvas({ placements, imageFor, selectedId, onSelec
   const ordered = [...placements].sort((a, b) => a.z_index - b.z_index);
 
   return (
-    <div ref={wrapper} className="aspect-[3/4] w-full touch-none overflow-hidden rounded-lg bg-[#d4d4d4]">
+    <div ref={wrapper} className="aspect-[3/4] w-full touch-none overflow-hidden case">
       {width > 0 && (
         <Stage
           ref={stage}
@@ -134,10 +134,10 @@ export default function OutfitCanvas({ placements, imageFor, selectedId, onSelec
               rotationSnapTolerance={4}
               enabledAnchors={["top-left", "top-right", "bottom-left", "bottom-right"]}
               anchorSize={14}
-              anchorCornerRadius={7}
-              anchorStroke="#0a0a0a"
-              anchorFill="#ffffff"
-              borderStroke="#0a0a0a"
+              anchorCornerRadius={1}
+              anchorStroke="#0d1214"
+              anchorFill="#f7fbfb"
+              borderStroke="#0d1214"
               rotateAnchorOffset={28}
               boundBoxFunc={(oldBox, newBox) => {
                 const ratio = Math.abs(newBox.width) / width;

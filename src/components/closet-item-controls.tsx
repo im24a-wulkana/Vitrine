@@ -35,7 +35,7 @@ export function FavoriteButton({ item, onError }: { item: ClosetItem; onError: (
       type="button"
       aria-label={`${item.name} is a favorite`}
       aria-pressed={favorite}
-      className="grid size-10 place-items-center text-foreground"
+      className="fog-spot grid size-11 place-items-center"
       onClick={() =>
         start(async () => {
           setOptimistic(!favorite);
@@ -44,7 +44,7 @@ export function FavoriteButton({ item, onError }: { item: ClosetItem; onError: (
         })
       }
     >
-      <Heart liked={favorite} className="size-[18px] drop-shadow" />
+      <Heart liked={favorite} className="size-[18px]" />
     </button>
   );
 }

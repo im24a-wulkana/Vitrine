@@ -69,7 +69,7 @@ function WeatherBanner({ weather, city, hasLocation }: { weather: Weather | null
   if (weather) {
     const Icon = WEATHER_ICONS[weatherKind(weather.code)];
     return (
-      <section aria-label="Today's weather" className="flex items-center gap-3 rounded-lg bg-muted px-3 py-2.5">
+      <section aria-label="Today's weather" className="notice !justify-start">
         <Icon className="size-6 shrink-0" strokeWidth={1.5} />
         <p className="num text-2xl leading-none">{weather.temp}°</p>
         <p className="min-w-0 flex-1 truncate text-sm">
@@ -82,7 +82,7 @@ function WeatherBanner({ weather, city, hasLocation }: { weather: Weather | null
   }
 
   return (
-    <section aria-label="Weather" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted px-3 py-2.5 text-sm">
+    <section aria-label="Weather" className="notice flex-wrap">
       <p className="min-w-0">{message ?? (hasLocation ? "Weather isn't available right now." : "Add your location to see the weather.")}</p>
       {!hasLocation && (
         <span className="flex items-center gap-3">
@@ -203,9 +203,9 @@ function LogSheet({ date, log, today, weather, pieces, outfits, onClose }: Sheet
             <input ref={cameraRef} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => { addPhoto(e.target.files?.[0]); e.target.value = ""; }} />
             <input ref={libraryRef} type="file" accept="image/*" className="hidden" onChange={(e) => { addPhoto(e.target.files?.[0]); e.target.value = ""; }} />
             {photoUrl ? (
-              <div className="relative aspect-[3/4] w-40 overflow-hidden rounded-lg bg-muted">
+              <div className="relative aspect-[3/4] w-40 case">
                 <img src={photoUrl} alt="Mirror photo" className="size-full object-cover" />
-                <button type="button" aria-label="Remove photo" className="absolute top-1 right-1 grid size-9 place-items-center rounded-md bg-background/80 backdrop-blur" onClick={() => { discardUnsavedPhoto(); setPhotoUrl(null); }}>
+                <button type="button" aria-label="Remove photo" className="absolute top-1 right-1 grid size-10 place-items-center rounded-lg bg-[#eef3f3]/95 text-[#0d1214]" onClick={() => { discardUnsavedPhoto(); setPhotoUrl(null); }}>
                   <X className="size-4" />
                 </button>
               </div>
@@ -245,7 +245,7 @@ function LogSheet({ date, log, today, weather, pieces, outfits, onClose }: Sheet
                   const chosen = itemIds.includes(piece.id);
                   return (
                     <li key={piece.id}>
-                      <button type="button" aria-pressed={chosen} aria-label={`${piece.brand} ${piece.name}`} className={cn("block aspect-[3/4] w-full overflow-hidden rounded-md bg-muted", chosen ? "outline-2 -outline-offset-2 outline-foreground" : "opacity-60")} onClick={() => togglePiece(piece.id)}>
+                      <button type="button" aria-pressed={chosen} aria-label={`${piece.brand} ${piece.name}`} className={cn("block aspect-[3/4] w-full case", chosen ? "outline-2 -outline-offset-2 outline-foreground" : "opacity-60")} onClick={() => togglePiece(piece.id)}>
                         {image && <Photo src={image} alt="" loading="lazy" className={`size-full ${imageFitClass(piece.item_images)}`} />}
                       </button>
                     </li>
@@ -320,11 +320,11 @@ export function CalendarView({ month, today: serverToday, logs, pieces, outfits,
             {...rest}
             type="button"
             aria-label={log ? `${name}, logged` : name}
-            className={cn(className, "relative block aspect-[3/4] w-full overflow-hidden rounded-md text-left", log ? "bg-muted" : "border border-border/60", modifiers.disabled && "opacity-30")}
+            className={cn(className, "relative block aspect-[3/4] w-full overflow-hidden rounded-lg text-left", log ? "case" : "border border-border/60", modifiers.disabled && "opacity-30")}
           >
             {/* Only the picture dims on neighbouring months, so the day number stays readable. */}
             {log && <span className={cn("block size-full", modifiers.outside && "opacity-40")}><Thumb log={log} pieceById={pieceById} outfitById={outfitById} /></span>}
-            <span className={cn("num absolute top-0.5 left-0.5 rounded-sm px-1 text-[10px] leading-tight", modifiers.today ? "bg-foreground font-semibold text-background" : log ? "bg-background/85" : "text-muted-foreground")}>
+            <span className={cn("num absolute top-0.5 left-0.5 rounded-sm px-1 text-xs leading-tight", modifiers.today ? "bg-foreground font-semibold text-background" : log ? "bg-background/85" : "text-muted-foreground")}>
               {day.date.getDate()}
             </span>
           </button>
@@ -363,10 +363,10 @@ export function CalendarView({ month, today: serverToday, logs, pieces, outfits,
           button_previous: "grid size-11 place-items-center aria-disabled:opacity-30",
           button_next: "grid size-11 place-items-center aria-disabled:opacity-30",
           chevron: "size-5 fill-foreground",
-          month_caption: "absolute inset-x-12 -mt-9 text-center text-sm font-semibold tracking-tight uppercase",
+          month_caption: "absolute inset-x-12 -mt-9 brand text-center",
           caption_label: "inline",
           month_grid: "mt-1 w-full table-fixed border-separate border-spacing-0.5",
-          weekday: "eyebrow pb-1 text-center font-semibold",
+          weekday: "eyebrow pb-1 text-center",
           day: "p-0 align-top",
         }}
       />
@@ -374,7 +374,7 @@ export function CalendarView({ month, today: serverToday, logs, pieces, outfits,
       <button
         type="button"
         aria-label="Log today's outfit"
-        className="fab fixed right-4 z-20 inline-flex h-14 items-center gap-2 rounded-full bg-foreground pr-5 pl-4 text-sm font-medium text-background shadow-lg md:bottom-8"
+        className="fab fixed right-4 z-20 inline-flex h-14 items-center gap-2 metal rounded-lg pr-5 pl-4 text-sm font-medium md:bottom-8"
         onClick={() => setOpenDate(today)}
       >
         <Plus className="size-5" /> Log

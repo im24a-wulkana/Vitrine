@@ -78,13 +78,13 @@ export function WishlistView({ entries }: { entries: WishlistEntry[] }) {
       </form>
 
       {rows.length === 0 ? (
-        <p className="text-muted-foreground">Nothing on your wishlist yet.</p>
+        <p className="py-6 text-muted-foreground">You want nothing. For now.</p>
       ) : (
         <ul tabIndex={-1} aria-label="Wishlist entries" className="outline-none">
           {rows.map((entry) => (
             <SwipeRow key={entry.id} leaving={isLeaving(entry.id)} label={`Remove ${entry.name}`} className="items-start py-3" onDelete={() => removeWish(entry)}>
               <div className="min-w-0 flex-1">
-                {entry.brand && <p className="eyebrow">{entry.brand}</p>}
+                {entry.brand && <p className="brand mb-1">{entry.brand}</p>}
                 <p className="text-sm">
                   {entry.link ? <a href={entry.link} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{entry.name}</a> : entry.name}
                 </p>

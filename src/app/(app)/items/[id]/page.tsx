@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Delta } from "@/components/delta";
 import { PhotoDeck } from "@/components/fx/photo-deck";
 import { ItemActions } from "@/components/item-actions";
 import { OfferLog } from "@/components/offer-log";
 import { WearChart } from "@/components/wear-chart";
 import { getCompRows } from "@/lib/sales-data";
-import { daysBetween, imageFitClass, localDate, money, shortDate, signedMoney } from "@/lib/format";
+import { daysBetween, imageFitClass, localDate, money, shortDate } from "@/lib/format";
 import { costPerWear } from "@/lib/metrics";
 import { requireUser } from "@/lib/session";
 import { MEASUREMENTS, type InventoryItem, type Listing, type Offer, type Platform, type PriceChange, isSampleItem, statusLabel } from "@/lib/types";
@@ -67,19 +68,31 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
   ];
 
   return (
-    <div className="grid gap-8 md:grid-cols-2">
+    <div className="grid gap-10 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-14">
       {images.length === 0 ? (
-        <div className="eyebrow grid aspect-[3/4] w-full place-items-center rounded-lg bg-muted">No photo</div>
+        <div className="case relic grid aspect-[3/4] w-full place-items-center">No photo</div>
       ) : (
         <PhotoDeck photos={images.map((image) => ({ id: image.id, url: image.url, alt: `${item.brand} ${item.name}`, className: imageFitClass([{ ...image, is_primary: true }]) }))} />
       )}
 
       <div className="flex flex-col gap-8">
-        <header>
-          <p className="eyebrow">{item.brand} · {statusLabel(item)}{isSampleItem(item) && " · Sample"}</p>
-          <h1 className="page-title mt-2">{item.name}</h1>
-          {item.tags.length > 0 && <p className="mt-3 flex flex-wrap gap-1.5">{item.tags.map((t) => <span key={t} className="eyebrow border px-1.5 py-0.5">{t}</span>)}</p>}
-        </header>
+        <div className="placard">
+          <h1>
+            <span className="brand block text-[2.5rem] leading-[0.95] font-light">{item.brand}</span>
+            <span className="mt-2 block text-lg leading-snug">{item.name}</span>
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">{statusLabel(item)}{isSampleItem(item) && ", sample"}</p>
+          <dl className="mt-4 border-t pt-2.5">
+            {facts.filter(([, v]) => v && v !== "—").map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd className="num">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {item.tags.length > 0 && <p className="mt-2.5 border-t pt-3 text-sm text-muted-foreground">{item.tags.join(", ")}</p>}
+          {item.notes && <p className="mt-2.5 border-t pt-3 text-sm whitespace-pre-wrap">{item.notes}</p>}
+        </div>
 
         {item.sales?.kind === "trade" ? (
           <section aria-label="Trade" className="border-t pt-3 text-sm">
@@ -95,7 +108,7 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
         ) : item.sales && (
           <section className="border-y py-4">
             <p className="eyebrow">Sold {shortDate(item.sales.sold_at)} on {item.sales.platform}</p>
-            <p className="num mt-1 text-4xl">{signedMoney(Number(item.sales.net_profit))}</p>
+            <p className="mt-2"><Delta value={Number(item.sales.net_profit)} className="text-5xl tracking-tight" /></p>
             <dl className="num mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
               <dt className="text-muted-foreground">Sold for</dt><dd className="text-right">{money(item.sales.sale_price)}</dd>
               <dt className="text-muted-foreground">Fees</dt><dd className="text-right">−{money(item.sales.fees)}</dd>
@@ -117,16 +130,6 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
             Part of lot <Link href={`/lots/${item.lots.id}`} className="text-foreground underline underline-offset-4">{item.lots.name}</Link>. Its cost is an equal share of the lot.
           </p>
         )}
-
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-          {facts.filter(([, v]) => v && v !== "—").map(([label, value]) => (
-            <div key={label}>
-              <dt className="eyebrow">{label}</dt>
-              <dd className="num mt-0.5">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        {item.notes && <p className="text-sm whitespace-pre-wrap">{item.notes}</p>}
 
         {MEASUREMENTS.some(([key]) => item.measurements[key] !== undefined) && (
           <section>

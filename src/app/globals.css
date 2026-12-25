@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./tokens.css";
+@import "./materials.css";
 @import "./interactions.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -8,9 +10,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  --font-sans: var(--data);
+  --font-mono: var(--data);
+  --font-heading: var(--display);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,77 +51,6 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  --background: #f5f5f5;
-  --foreground: #0a0a0a;
-  --card: #fafafa;
-  --card-foreground: oklch(0.145 0 0);
-  --popover: #fafafa;
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: #0a0a0a;
-  --primary-foreground: #f5f5f5;
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: #e8e8e8;
-  --muted-foreground: #5c5c5c;
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.2 0 0);
-  --border: #d9d9d9;
-  --input: #c8c8c8;
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.5rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  color-scheme: dark;
-  /* Near-black and off-white with no accent colour, so the photos carry the colour. */
-  --background: #050505;
-  --foreground: #f2f2f2;
-  --card: #101010;
-  --card-foreground: #f2f2f2;
-  --popover: #101010;
-  --popover-foreground: #f2f2f2;
-  --primary: #f2f2f2;
-  --primary-foreground: #050505;
-  --secondary: #1a1a1a;
-  --secondary-foreground: #f2f2f2;
-  --muted: #141414;
-  --muted-foreground: #9b9b9b;
-  --accent: #1a1a1a;
-  --accent-foreground: #f2f2f2;
-  --destructive: #f2f2f2;
-  --border: #262626;
-  --input: #363636;
-  --ring: #f2f2f2;
-  --chart-1: #f2f2f2;
-  --chart-2: #f2f2f2;
-  --chart-3: #9b9b9b;
-  --chart-4: #666666;
-  --chart-5: #363636;
-  --sidebar: #101010;
-  --sidebar-foreground: #f2f2f2;
-  --sidebar-primary: #f2f2f2;
-  --sidebar-primary-foreground: #050505;
-  --sidebar-accent: #1a1a1a;
-  --sidebar-accent-foreground: #f2f2f2;
-  --sidebar-border: #262626;
-  --sidebar-ring: #f2f2f2;
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -144,44 +75,53 @@
 }
 
 @layer components {
-  /* Every figure in the app: fixed-width digits so columns line up. */
+  /* Every figure in the app: lining digits of one width, so columns line up. */
   .num {
-    font-family: var(--font-geist-mono);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums lining-nums;
   }
+  /* Small headings and labels. */
   .eyebrow {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--muted-foreground);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+  .brand {
+    font-family: var(--display);
+    font-size: 1.375rem;
+    font-weight: 300;
+    line-height: 1.05;
   }
   .wordmark {
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    text-transform: uppercase;
+    font-family: var(--display);
+    font-weight: 200;
+    line-height: 1;
   }
   .badge {
     display: inline-flex;
     align-items: center;
     height: 1.375rem;
     padding: 0 0.4375rem;
-    border-radius: 0.25rem;
-    background: color-mix(in srgb, var(--background) 82%, transparent);
-    backdrop-filter: blur(6px);
-    color: var(--foreground);
-    font-size: 0.625rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
+    border-radius: 1px;
+    background: rgb(238 243 243 / 0.94);
+    color: var(--case-ink);
+    font-size: 0.75rem;
+    font-weight: 500;
   }
   .page-title {
-    font-size: 2.75rem;
-    font-weight: 700;
-    line-height: 0.95;
+    font-family: var(--display);
+    font-size: var(--title-size);
+    font-weight: 200;
+    line-height: 0.92;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  /* A big figure: plain, cold, readable from across the room. */
+  .figure {
+    font-size: clamp(3rem, 14vw, 5.5rem);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-weight: 400;
     letter-spacing: -0.045em;
-    text-transform: uppercase;
+    line-height: 1;
   }
   .field {
     display: block;
@@ -190,33 +130,28 @@
     padding: 0 0.75rem;
     border: 1px solid var(--input);
     border-radius: var(--radius);
-    background: var(--background);
+    background: var(--card);
   }
   .field:focus-visible {
-    outline: 1px solid var(--foreground);
-    outline-offset: -1px;
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
   }
   .chip {
     display: inline-flex;
     align-items: center;
     height: 2.25rem;
     padding: 0 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font-size: 0.8125rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    font-size: 0.875rem;
     white-space: nowrap;
     cursor: pointer;
   }
   .chip[data-active="true"] {
-    background: var(--foreground);
-    border-color: var(--foreground);
-    color: var(--background);
-  }
-  /* A garment on a light studio gray. The same in both themes. */
-  .cutout {
-    object-fit: contain;
-    padding: 0.75rem;
-    background: #d4d4d4;
+    border-color: transparent;
+    background: var(--metal);
+    box-shadow: var(--metal-edge);
+    color: var(--metal-ink);
   }
   .no-scrollbar {
     scrollbar-width: none;
@@ -237,7 +172,7 @@
   max-width: none;
   --tw-translate-y: 0;
   grid-template-columns: minmax(0, 1fr);
-  border-radius: 1rem 1rem 0 0;
+  border-radius: 0;
   padding-bottom: calc(1rem + env(safe-area-inset-bottom));
 }
 @media (min-width: 640px) {
@@ -246,13 +181,12 @@
     bottom: auto;
     max-width: 28rem;
     --tw-translate-y: -50%;
-    border-radius: 0.75rem;
+    border-radius: var(--radius);
   }
 }
 
 /* iPhone and Home Screen app. Unlayered on purpose, so these win over utilities. */
 html {
-  background: var(--background);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   touch-action: manipulation;
@@ -264,13 +198,13 @@ html {
   }
 }
 
-/* The status bar floats over the app. Its text is always white, so this stays black in both themes. */
+/* The status bar floats over the app. Its text is always white, so this stays dark in both themes. */
 .status-bar-fill {
   position: fixed;
   inset: 0 0 auto;
   z-index: 60;
   height: env(safe-area-inset-top);
-  background: #050505;
+  background: #0a0d0e;
 }
 
 .app-main {
@@ -357,7 +291,15 @@ input[type="date"]::-webkit-date-and-time-value {
     min-height: 2.75rem;
   }
   .chip {
-    height: 2.5rem;
+    height: 2.75rem;
+  }
+  button:not(.switch, .hold *),
+  select {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  nav a {
+    min-height: 2.75rem;
   }
   a:active,
   button:active,
@@ -375,4 +317,10 @@ input[type="date"]::-webkit-date-and-time-value {
   * {
     scroll-behavior: auto;
   }
+}
+
+/* Keyboard focus is always the same line, whatever it's on. */
+:where(a, button, summary, [tabindex="0"], [role="switch"]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }

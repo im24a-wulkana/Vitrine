@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 // Konva needs the browser's canvas, so it can't run on the server.
 const OutfitCanvas = dynamic(() => import("@/components/outfit-canvas"), {
   ssr: false,
-  loading: () => <div className="aspect-[3/4] w-full rounded-lg bg-[#d4d4d4]" />,
+  loading: () => <div className="aspect-[3/4] w-full case" />,
 });
 
 export type OutfitMode = "canvas" | "slots";
@@ -147,7 +147,7 @@ export function OutfitEditor({ draft, pieces, onDone }: Props) {
                 const placed = placedIds.has(piece.id);
                 return (
                   <li key={piece.id} className="w-20 shrink-0">
-                    <button type="button" aria-pressed={placed} aria-label={`${piece.brand} ${piece.name}`} className={cn("block aspect-[3/4] w-full overflow-hidden rounded-md bg-muted", placed && "outline-2 -outline-offset-2 outline-foreground")} onClick={() => togglePiece(piece)}>
+                    <button type="button" aria-pressed={placed} aria-label={`${piece.brand} ${piece.name}`} className={cn("block aspect-[3/4] w-full case", placed && "outline-2 -outline-offset-2 outline-foreground")} onClick={() => togglePiece(piece)}>
                       {image && <Photo src={image} alt="" draggable={false} loading="lazy" className={`size-full ${imageFitClass(piece.item_images)}`} />}
                     </button>
                   </li>

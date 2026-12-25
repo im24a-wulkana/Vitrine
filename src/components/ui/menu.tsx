@@ -14,7 +14,7 @@ export function MenuContent({ className, ...props }: React.ComponentProps<typeof
         align="end"
         sideOffset={4}
         collisionPadding={12}
-        className={cn("menu z-50 max-h-(--radix-dropdown-menu-content-available-height) w-60 overflow-y-auto rounded-lg border bg-popover p-1 text-sm text-popover-foreground shadow-lg outline-none", className)}
+        className={cn("menu z-50 max-h-(--radix-dropdown-menu-content-available-height) w-60 overflow-y-auto glass rounded-lg border p-1 text-sm text-popover-foreground outline-none", className)}
         {...props}
       />
     </DropdownMenu.Portal>
@@ -22,9 +22,9 @@ export function MenuContent({ className, ...props }: React.ComponentProps<typeof
 }
 
 export function MenuLabel({ className, ...props }: React.ComponentProps<typeof DropdownMenu.Label>) {
-  return <DropdownMenu.Label className={cn("eyebrow truncate px-3 py-2", className)} {...props} />;
+  return <DropdownMenu.Label className={cn("truncate px-3 py-2 text-muted-foreground", className)} {...props} />;
 }
 
 export function MenuItem({ className, ...props }: React.ComponentProps<typeof DropdownMenu.Item>) {
-  return <DropdownMenu.Item className={cn("flex min-h-11 cursor-default items-center rounded-md px-3 outline-none select-none data-[disabled]:opacity-50 data-[highlighted]:bg-muted", className)} {...props} />;
+  return <DropdownMenu.Item className={cn("flex min-h-11 cursor-default items-center rounded-md px-3 outline-none select-none data-[disabled]:opacity-50 data-[highlighted]:bg-foreground/10", className)} {...props} />;
 }

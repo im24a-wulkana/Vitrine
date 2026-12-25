@@ -2,6 +2,7 @@
 
 import { useMemo, useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
+import { CaseNotice } from "@/components/case-notice";
 import { Odometer } from "@/components/fx/odometer";
 import { Photo } from "@/components/fx/photo";
 import { toast } from "@/lib/toast";
@@ -72,7 +73,7 @@ export function WardrobeView({ items }: { items: WardrobeItem[] }) {
         <p className="num text-right text-xs text-muted-foreground">{optimistic.length} pieces<br /><Odometer value={totalWears} /> wears</p>
       </header>
 
-      {error && <p role="alert" className="border border-foreground px-3 py-2 text-sm font-medium">{error}</p>}
+      {error && <p role="alert" className="warning text-sm font-medium">{error}</p>}
 
       {unworn.length > 0 && (
         <section>
@@ -95,9 +96,9 @@ export function WardrobeView({ items }: { items: WardrobeItem[] }) {
       )}
 
       {sorted.length === 0 ? (
-        <p className="py-12 text-muted-foreground">Items you keep for yourself appear here. Choose Personal when adding an item.</p>
+        <CaseNotice title="Nothing kept."><p>What you keep for yourself stands here. Choose Personal when adding an item.</p></CaseNotice>
       ) : (
-        <ul className="grid grid-cols-2 gap-x-2 gap-y-6 md:grid-cols-3 lg:grid-cols-4">
+        <ul className="relics">
           {sorted.map((item) => {
             const image = primaryImage(item.item_images);
             const wornToday = item.wears.some((w) => w.worn_on === today);
@@ -105,12 +106,12 @@ export function WardrobeView({ items }: { items: WardrobeItem[] }) {
             return (
               <li key={item.id} className="flex min-w-0 flex-col">
                 <Link href={`/items/${item.id}`}>
-                  <div className="aspect-[3/4] overflow-hidden rounded-lg bg-muted">
+                  <div className="frosted case aspect-[3/4]">
                     {image ? <Photo src={image} alt={`${item.brand} ${item.name}`} loading="lazy" className={`size-full ${imageFitClass(item.item_images)}`} /> : <span className="eyebrow grid size-full place-items-center">No photo</span>}
                   </div>
-                  <p className="eyebrow mt-2 truncate">{item.brand}</p>
-                  <p className="truncate text-sm">{item.name}</p>
-                  <p className="num text-xs text-muted-foreground">
+                  <p className="brand mt-3 truncate">{item.brand}</p>
+                  <p className="mt-1 truncate text-sm text-muted-foreground">{item.name}</p>
+                  <p className="num text-sm text-muted-foreground">
                     <Odometer value={item.wears.length} /> wears · {cpw === null ? "no wears yet" : `${money(cpw)}/wear`}
                   </p>
                 </Link>

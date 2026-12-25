@@ -49,7 +49,7 @@ export function ExpensesView({ expenses }: { expenses: Expense[] }) {
         <h1 className="page-title">Expenses</h1>
         <p className="text-right">
           <span className="eyebrow block">{year}, CHF</span>
-          <span className="num text-2xl">{money(yearTotal)}</span>
+          <span className="num text-3xl tracking-tight">{money(yearTotal)}</span>
         </p>
       </header>
 
@@ -79,7 +79,7 @@ export function ExpensesView({ expenses }: { expenses: Expense[] }) {
       </form>
 
       {rows.length === 0 ? (
-        <p className="text-muted-foreground">No expenses yet. They are subtracted from your profit on the Business page.</p>
+        <p className="text-muted-foreground">Nothing spent. Expenses come off your profit on the Business page.</p>
       ) : (
         <ul tabIndex={-1} aria-label="Expenses" className="outline-none">
           {rows.map((expense) => (

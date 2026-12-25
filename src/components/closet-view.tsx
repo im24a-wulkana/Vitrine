@@ -11,11 +11,13 @@ import { FavoriteButton, ItemMenu, undoStatus } from "@/components/closet-item-c
 import { toast } from "@/lib/toast";
 import { recallClosetView, rememberClosetView } from "@/lib/closet-memory";
 import { CheckSquare, Heart as HeartIcon, LayoutGrid, MoreHorizontal, SlidersHorizontal, Table2, X } from "lucide-react";
+import { CaseNotice } from "@/components/case-notice";
+import { Delta } from "@/components/delta";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { SoldDialog, type SoldTarget } from "@/components/sold-dialog";
 import { bulkSetStatus, deleteItems } from "@/lib/actions/items";
-import { daysBetween, imageFitClass, localDate, money, primaryImage, signedMoney } from "@/lib/format";
+import { daysBetween, imageFitClass, localDate, money, primaryImage } from "@/lib/format";
 import { costPerWear } from "@/lib/metrics";
 import { closetTab, CLOSET_TABS, ITEM_STATUSES, STATUS_LABEL, type ClosetItem, type ClosetTab, type ItemStatus, type Platform, isSampleItem, statusLabel } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -48,7 +50,7 @@ function unique(values: (string | null | undefined)[]): string[] {
   return [...new Set(values.filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b));
 }
 
-const iconButton = "grid size-11 place-items-center rounded-lg data-[active=true]:bg-foreground data-[active=true]:text-background";
+const iconButton = "grid size-11 place-items-center rounded-lg data-[active=true]:bg-(image:--metal) data-[active=true]:text-(--metal-ink)";
 
 const VIEW_KEY = "vitrine.closetView";
 const viewListeners = new Set<() => void>();
@@ -179,7 +181,7 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
   const today = localDate();
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-x-3">
         <h1 className="page-title">Closet</h1>
         <div className="flex items-center gap-1">
@@ -207,7 +209,7 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
 
       <nav aria-label="Categories" className="no-scrollbar relative -mx-4 flex gap-5 overflow-x-auto border-b px-4 md:mx-0 md:px-0">
         {CLOSET_TABS.map((t) => (
-          <button key={t} type="button" aria-pressed={tab === t} data-glide={tab === t ? "on" : "off"} onClick={() => setTab(t)} className={cn("eyebrow -mb-px min-w-11 shrink-0 border-b-2 border-transparent py-2.5 whitespace-nowrap", tab === t && "border-foreground text-foreground")}>
+          <button key={t} type="button" aria-pressed={tab === t} data-glide={tab === t ? "on" : "off"} onClick={() => setTab(t)} className={cn("-mb-px min-h-11 min-w-11 shrink-0 border-b border-transparent text-muted-foreground whitespace-nowrap", tab === t && "border-foreground text-foreground")}>
             {t}
           </button>
         ))}
@@ -215,35 +217,32 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
       </nav>
 
       {unwornCount > 0 && (
-        <Link href="/insights" className="flex items-center justify-between rounded-lg bg-muted px-3 py-2.5 text-sm">
+        <Link href="/insights" className="notice">
           <span><span className="num">{unwornCount}</span> not worn in 6+ months. Sell?</span>
           <span className="underline underline-offset-4">Review</span>
         </Link>
       )}
 
       {message && (
-        <p role="alert" className="flex items-center justify-between rounded-lg border border-foreground px-3 py-2 text-sm">
+        <p role="alert" className="warning flex items-center justify-between text-sm">
           {message}
           <button type="button" aria-label="Dismiss" onClick={() => setMessage(null)}><X className="size-4" /></button>
         </p>
       )}
 
       {visible.length === 0 ? (
-        <div className="flex flex-col items-start gap-3 py-16">
-          {items.length === 0 ? (
-            <>
-              <p className="page-title">Empty.</p>
-              <Button asChild className="cta"><Link href="/items/new">Add your first item</Link></Button>
-            </>
-          ) : (
-            <>
-              <p className="text-muted-foreground">No items match.</p>
-              <Button variant="outline" onClick={() => { setFilters(NO_FILTERS); setQuery(""); setTab("All"); }}>Clear filters</Button>
-            </>
-          )}
-        </div>
+        items.length === 0 ? (
+          <CaseNotice title="Nothing behind the glass.">
+            <Button asChild className="cta"><Link href="/items/new">Add your first item</Link></Button>
+          </CaseNotice>
+        ) : (
+          <CaseNotice title="Not in this case.">
+            <p>No items match.</p>
+            <Button variant="outline" onClick={() => { setFilters(NO_FILTERS); setQuery(""); setTab("All"); }}>Clear filters</Button>
+          </CaseNotice>
+        )
       ) : view === "grid" ? (
-        <ul className="grid grid-cols-2 gap-x-2 gap-y-6 md:grid-cols-3 xl:grid-cols-4">
+        <ul className="relics mt-4">
           {visible.map((item) => {
             const image = primaryImage(item.item_images);
             const listing = openListing(item);
@@ -251,33 +250,33 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
             const cpw = costPerWear(item.buy_price_chf, item.wears.length);
             const body = (
               <>
-                <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-muted">
+                <div className={cn("frosted case aspect-[3/4]", item.status === "sold" && "ghost")}>
                   {image ? (
-                    <Photo src={image} alt={`${item.brand} ${item.name}`} loading="lazy" draggable={false} frameClassName={item.status === "sold" ? "opacity-40" : ""} className={cn("size-full", imageFitClass(item.item_images))} />
+                    <Photo src={image} alt={`${item.brand} ${item.name}`} loading="lazy" draggable={false} className={cn("size-full", imageFitClass(item.item_images))} />
                   ) : (
                     <span className="eyebrow grid size-full place-items-center">No photo</span>
                   )}
-                  <span className="absolute top-2 left-2 flex flex-wrap gap-1">
+                  <span className="on-glass absolute top-2 left-2 flex max-w-[calc(100%-3.5rem)] flex-wrap gap-1">
                     <span className="badge">{statusLabel(item)}</span>
                     {isSampleItem(item) && <span className="badge border border-current">Sample</span>}
                   </span>
                   {item.wears.length > 0 && (
-                    <span className="badge num absolute bottom-2 left-2 normal-case">
+                    <span className="badge num on-glass absolute bottom-2 left-2">
                       {item.wears.length}× · {money(cpw)}/wear
                     </span>
                   )}
                   {selecting && (
-                    <span aria-hidden className={cn("absolute top-2 right-2 grid size-7 place-items-center rounded-full border-2 border-foreground bg-background", isSelected && "bg-foreground text-background")}>
+                    <span aria-hidden className={cn("on-glass absolute top-2 right-2 grid size-7 place-items-center rounded-lg border-2 border-[#0d1214] bg-[#eef3f3] text-[#0d1214]", isSelected && "bg-[#0d1214] text-[#eef3f3]")}>
                       {isSelected && "✓"}
                     </span>
                   )}
                 </div>
-                <div className="mt-2 flex flex-col gap-0.5 text-left">
-                  <span className="eyebrow truncate">{item.brand}</span>
-                  <span className="truncate text-sm">{item.name}</span>
+                <div className="mt-3 flex flex-col gap-1 text-left">
+                  <span className="brand truncate">{item.brand}</span>
+                  <span className="truncate text-sm text-muted-foreground">{item.name}</span>
                   <span className="num text-sm">
                     {item.sales ? (
-                      signedMoney(Number(item.sales.net_profit))
+                      <Delta value={Number(item.sales.net_profit)} />
                     ) : listing?.list_price != null ? (
                       <>{money(Number(listing.list_price))} <span className="text-muted-foreground">/ {money(item.buy_price_chf)}</span></>
                     ) : (
@@ -309,7 +308,7 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
                   </Link>
                 )}
                 {!selecting && (
-                  <div className="absolute top-1 right-1 flex flex-col">
+                  <div className="on-glass absolute top-1 right-1 flex flex-col">
                     <FavoriteButton item={item} onError={setMessage} />
                     <ItemMenu
                       item={item}
@@ -320,8 +319,8 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
                       onSell={() => setSelling(soldTarget(item))}
                       onError={setMessage}
                     >
-                      <button type="button" aria-label={`More actions for ${item.name}`} className="grid size-10 place-items-center text-foreground">
-                        <MoreHorizontal className="size-[18px] drop-shadow" strokeWidth={1.5} />
+                      <button type="button" aria-label={`More actions for ${item.name}`} className="fog-spot grid size-11 place-items-center">
+                        <MoreHorizontal className="size-[18px]" strokeWidth={1.5} />
                       </button>
                     </ItemMenu>
                   </div>
@@ -363,19 +362,19 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
                     )}
                     <td className="p-2 pl-4 md:pl-2">
                       <Link href={`/items/${item.id}`} className="flex items-center gap-3">
-                        <span className="block h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-muted">
+                        <span className="block h-14 w-[42px] shrink-0 case">
                           {image && <Photo src={image} alt="" loading="lazy" className={cn("size-full", imageFitClass(item.item_images))} />}
                         </span>
                         <span className="min-w-0">
-                          <span className="eyebrow block">{item.brand}{isSampleItem(item) && " · Sample"}</span>
-                          <span className="block max-w-56 truncate">{item.name}</span>
+                          <span className="block"><span className="brand">{item.brand}</span>{isSampleItem(item) && <span className="text-xs text-muted-foreground"> Sample</span>}</span>
+                          <span className="block max-w-56 truncate text-muted-foreground">{item.name}</span>
                         </span>
                       </Link>
                     </td>
                     <td className="p-2 whitespace-nowrap">{statusLabel(item)}</td>
                     <td className="num p-2 text-right">{money(item.buy_price_chf)}</td>
                     <td className="num p-2 text-right">{listing?.list_price != null ? money(Number(listing.list_price)) : "—"}</td>
-                    <td className="num p-2 text-right">{item.sales ? signedMoney(Number(item.sales.net_profit)) : "—"}</td>
+                    <td className="num p-2 text-right">{item.sales ? <Delta value={Number(item.sales.net_profit)} /> : "—"}</td>
                     <td className="num p-2 text-right">{item.wears.length}</td>
                     <td className="num p-2 text-right">{listing ? daysBetween(listing.listed_at, today) : "—"}</td>
                     <td className="p-2 text-right">
@@ -390,7 +389,7 @@ export function ClosetView({ items, platforms, outfits, unwornCount }: { items: 
       )}
 
       {selecting && (
-        <div className="above-tabs fixed inset-x-0 z-40 border-t bg-background p-3 md:bottom-0 md:left-56">
+        <div className="above-tabs glass fixed inset-x-0 z-40 border-t p-3 md:bottom-0 md:left-56">
           <div className="mx-auto flex max-w-6xl flex-col gap-2">
             <div className="flex items-center justify-between text-sm">
               <span className="num" aria-live="polite"><Odometer value={selected.size} /> selected</span>

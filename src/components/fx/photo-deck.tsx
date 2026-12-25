@@ -27,7 +27,7 @@ export function PhotoDeck({ photos }: { photos: { id: string; url: string; alt: 
         tabIndex={photos.length > 1 ? 0 : undefined}
         role={photos.length > 1 ? "group" : undefined}
         aria-label={photos.length > 1 ? `Photo ${current + 1} of ${photos.length}. Use the arrow keys to change photo.` : undefined}
-        className="no-scrollbar relative flex snap-x snap-mandatory overflow-x-auto px-[11%] outline-offset-[-2px] md:flex-col md:gap-2 md:overflow-visible md:px-0"
+        className="no-scrollbar relative flex snap-x snap-mandatory overflow-x-auto px-[11%] outline-offset-[-2px] md:flex-col md:gap-6 md:overflow-visible md:px-0"
         onScroll={(e) => {
           const { scrollLeft, clientWidth, children } = e.currentTarget;
           const middle = scrollLeft + clientWidth / 2;
@@ -44,7 +44,7 @@ export function PhotoDeck({ photos }: { photos: { id: string; url: string; alt: 
         {photos.map((photo, i) => (
           <div key={photo.id} className="relative w-full shrink-0 snap-center" style={{ zIndex: photos.length - Math.abs(i - current) }}>
             <div
-              className="deck-card aspect-[3/4] overflow-hidden rounded-lg bg-muted"
+              className="deck-card relic case aspect-[3/4]"
               data-current={i === current || undefined}
               style={{ "--offset": Math.sign(i - current), "--pull": "-22%" } as React.CSSProperties}
               onClick={() => { if (i !== current) goTo(i); }}

@@ -71,14 +71,14 @@ export function PhotoManager({ itemId, images }: { itemId: string; images: ItemI
           const originalUrl = image.original_url ?? image.url;
           const isCutting = cutting.has(originalUrl);
           return (
-            <div key={image.id} className="relative aspect-[3/4] h-56 shrink-0 overflow-hidden rounded-lg bg-muted">
+            <div key={image.id} className="relative aspect-[3/4] h-56 shrink-0 case">
               <img src={image.url} alt="" className={`size-full ${imageFitClass([image])}`} />
               <button
                 type="button"
                 aria-label={image.is_primary ? "Main photo" : "Make main photo"}
                 aria-pressed={image.is_primary}
                 disabled={pending}
-                className="absolute top-1 left-1 grid size-9 place-items-center rounded-md bg-background/80 backdrop-blur"
+                className="absolute top-1 left-1 grid size-10 place-items-center rounded-lg bg-[#eef3f3]/95 text-[#0d1214]"
                 onClick={() => start(async () => { await setPrimaryImage(itemId, image.id); })}
               >
                 <Star className="size-4" fill={image.is_primary ? "currentColor" : "none"} />
@@ -87,7 +87,7 @@ export function PhotoManager({ itemId, images }: { itemId: string; images: ItemI
                 type="button"
                 aria-label="Delete photo"
                 disabled={pending}
-                className="absolute top-1 right-1 grid size-9 place-items-center rounded-md bg-background/80 backdrop-blur"
+                className="absolute top-1 right-1 grid size-10 place-items-center rounded-lg bg-[#eef3f3]/95 text-[#0d1214]"
                 onClick={() => start(async () => { await removeImage(image.id); })}
               >
                 <X className="size-4" />
@@ -101,7 +101,7 @@ export function PhotoManager({ itemId, images }: { itemId: string; images: ItemI
               ) : isCutting ? (
                 <span className="badge absolute inset-x-1 bottom-1 justify-center gap-1"><Loader2 className="size-3 animate-spin" /> Making cutout…</span>
               ) : (
-                <button type="button" className="absolute inset-x-1 bottom-1 h-8 rounded-md bg-background/80 text-[11px] backdrop-blur" onClick={() => retryCutout(image)}>
+                <button type="button" className="absolute inset-x-1 bottom-1 h-8 rounded-lg bg-[#eef3f3]/95 text-[#0d1214] text-xs" onClick={() => retryCutout(image)}>
                   Make cutout
                 </button>
               )}

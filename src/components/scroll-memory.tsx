@@ -44,6 +44,7 @@ export function ScrollMemory() {
     // The page can still be filling in, and Next.js scrolls to the top once it arrives.
     let cancelled = false;
     let frames = 0;
+    const started = performance.now();
     const cancel = () => {
       cancelled = true;
     };
@@ -55,8 +56,11 @@ export function ScrollMemory() {
     };
     const step = () => {
       if (cancelled || current.current !== pathname) return stop();
-      window.scrollTo(0, target);
-      frames += 1;
+      const arrived = document.documentElement.scrollHeight - window.innerHeight >= target;
+      if (arrived || performance.now() - started > 6000) {
+        window.scrollTo(0, target);
+        frames += 1;
+      }
       // Keeps holding briefly, because anything that shifts the page would undo a single jump.
       if (frames < 45) requestAnimationFrame(step);
       else stop();

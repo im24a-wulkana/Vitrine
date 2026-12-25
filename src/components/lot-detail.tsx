@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
+import { Delta } from "@/components/delta";
 import { HoldButton } from "@/components/fx/hold-button";
 import { Photo } from "@/components/fx/photo";
 import { toast } from "@/lib/toast";
@@ -11,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { assignToLot, deleteLot, updateLot } from "@/lib/actions/business";
-import { imageFitClass, money, primaryImage, signedMoney } from "@/lib/format";
+import { imageFitClass, money, primaryImage } from "@/lib/format";
 import { lotSummary } from "@/lib/metrics";
 import { STATUS_LABEL, type ItemStatus } from "@/lib/types";
 
@@ -70,7 +71,7 @@ export function LotDetail({ lot, candidates }: { lot: LotDetailData; candidates:
           ["Total cost", money(Number(lot.total_cost_chf))],
           ["Sold", `${summary.sold} of ${summary.count}`],
           ["Revenue", money(summary.revenue)],
-          ["Profit so far", signedMoney(summary.profit)],
+          ["Profit so far", <Delta key="profit" value={summary.profit} />],
         ] as const).map(([label, value]) => (
           <div key={label} className="border-t pt-2">
             <dt className="eyebrow">{label}</dt>
@@ -86,13 +87,13 @@ export function LotDetail({ lot, candidates }: { lot: LotDetailData; candidates:
 
       <section>
         <h2 className="eyebrow border-b pb-2">Items, each with an equal share of the cost</h2>
-        {lot.items.length === 0 && <p className="py-4 text-sm text-muted-foreground">No items yet. Add some to split the cost.</p>}
+        {lot.items.length === 0 && <p className="py-4 text-sm text-muted-foreground">Empty box. Add items to split the cost.</p>}
         <ul>
           {lot.items.map((item) => {
             const image = primaryImage(item.item_images);
             return (
               <li key={item.id} className="flex items-center gap-3 border-b py-2">
-                <Link href={`/items/${item.id}`} aria-label={item.name} className="block h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-muted">
+                <Link href={`/items/${item.id}`} aria-label={item.name} className="block h-14 w-[42px] shrink-0 case">
                   {image && <Photo src={image} alt="" loading="lazy" className={`size-full ${imageFitClass(item.item_images)}`} />}
                 </Link>
                 <Link href={`/items/${item.id}`} className="min-w-0 flex-1">
@@ -101,7 +102,7 @@ export function LotDetail({ lot, candidates }: { lot: LotDetailData; candidates:
                 </Link>
                 <span className="num text-right text-sm">
                   {money(item.buy_price_chf)}
-                  {item.sales && <span className="block text-xs text-muted-foreground">{signedMoney(Number(item.sales.net_profit))}</span>}
+                  {item.sales && <span className="block text-xs text-muted-foreground"><Delta value={Number(item.sales.net_profit)} /></span>}
                 </span>
                 <button type="button" aria-label={`Remove ${item.name} from lot`} disabled={pending} className="grid size-9 place-items-center text-muted-foreground" onClick={() => run(() => assignToLot(null, [item.id]))}>
                   <X className="size-4" />

@@ -1,11 +1,13 @@
+import { CaseNotice } from "@/components/case-notice";
+
 export const metadata = { title: "Offline" };
 
 export default function OfflinePage() {
   return (
-    <main className="flex min-h-dvh flex-col justify-center gap-3 p-6">
-      <p className="eyebrow">No connection</p>
-      <h1 className="page-title">You&apos;re offline.</h1>
-      <p className="text-muted-foreground">Vitrine needs a connection to load your data. Try again when you&apos;re back online.</p>
+    <main className="px-6">
+      <CaseNotice title="Power&#39;s out.">
+        <p>You&apos;re offline. Vitrine needs a connection to show your things. Try again when it&apos;s back.</p>
+      </CaseNotice>
     </main>
   );
 }

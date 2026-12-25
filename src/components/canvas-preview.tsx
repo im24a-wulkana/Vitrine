@@ -7,7 +7,7 @@ type PieceImages = { item_images: { url: string; is_primary: boolean; position: 
 /** A saved canvas, drawn with plain elements at any size. Only the editor needs Konva. */
 export function CanvasPreview({ items, pieceFor, className }: { items: Placement[]; pieceFor: (itemId: string) => PieceImages | undefined; className?: string }) {
   return (
-    <div className={cn("relative aspect-[3/4] overflow-hidden bg-[#d4d4d4]", className)}>
+    <div className={cn("relative aspect-[3/4] case", className)}>
       {[...items]
         .sort((a, b) => a.z_index - b.z_index)
         .map((item) => {

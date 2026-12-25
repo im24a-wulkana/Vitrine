@@ -1,0 +1,107 @@
+/* The whole look is decided here. A dark mall after closing, with the cases still lit.
+   Components use these names, never raw values. */
+
+:root {
+  /* Type: one face for titles and brand names, one for everything you have to read. */
+  --display: var(--font-display), "Times New Roman", serif;
+  --data: var(--font-data), system-ui, sans-serif;
+  --title-size: clamp(3.25rem, 12vw, 5.75rem);
+
+  /* Space */
+  --gap-relic-x: 0.875rem;
+  --gap-relic-y: 2.75rem;
+  --stagger: 2.75rem;
+
+  /* Glass */
+  --radius: 0.125rem;
+  --blur-glass: 18px;
+  --frost: 0.95;
+
+  /* Motion: heavy, slow to settle, and nothing overshoots. Controls themselves answer at once. */
+  --settle: cubic-bezier(0.16, 0.8, 0.24, 1);
+  --sink: cubic-bezier(0.5, 0, 0.6, 1);
+  --quick: 160ms;
+  --slow: 900ms;
+  --thaw: 1300ms;
+
+  /* Inside a case the light is always the same, in both themes, so every photo stands in it alike. */
+  --case-top: #eef3f3;
+  --case-mid: #d3dcdd;
+  --case-floor: #a3b0b3;
+  --case-ink: #0d1214;
+  --case-ink-soft: #3f4b4e;
+  --chrome-lit: #f7fbfb;
+  --chrome-shade: #5d6a6d;
+
+  /* The one accent: a tired fluorescent tube. Where you are, what needs you, keyboard focus. */
+  --lamp: #d6e39a;
+  --lamp-ink: #161b08;
+
+  /* Lights on */
+  --background: #e4eaea;
+  --foreground: #0d1214;
+  --card: #eef2f2;
+  --card-foreground: #0d1214;
+  --popover: #eef2f2;
+  --popover-foreground: #0d1214;
+  --primary: #12181a;
+  --primary-foreground: #eef3f3;
+  --secondary: #d5dddd;
+  --secondary-foreground: #0d1214;
+  --muted: #d3dbdb;
+  --muted-foreground: #465154;
+  --accent: #d3dbdb;
+  --accent-foreground: #0d1214;
+  --destructive: #0d1214;
+  --border: #b9c4c5;
+  --input: #7c898c;
+  --ring: #0d1214;
+  --metal: linear-gradient(180deg, #2c3639, #12181a 55%, #0d1214);
+  --metal-ink: #eef3f3;
+  --metal-edge: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(0 0 0 / 0.5);
+  --room-light: rgb(255 255 255 / 0.75);
+  --grain: 0.5;
+}
+
+.dark {
+  color-scheme: dark;
+  /* After hours */
+  --background: #0a0d0e;
+  --foreground: #e6eced;
+  --card: #101517;
+  --card-foreground: #e6eced;
+  --popover: #12181a;
+  --popover-foreground: #e6eced;
+  --primary: #dfe7e8;
+  --primary-foreground: #0a0d0e;
+  --secondary: #171e20;
+  --secondary-foreground: #e6eced;
+  --muted: #161d1f;
+  --muted-foreground: #97a4a7;
+  --accent: #171e20;
+  --accent-foreground: #e6eced;
+  --destructive: #e6eced;
+  --border: #252e31;
+  --input: #5a686b;
+  --ring: #d6e39a;
+  --metal: linear-gradient(180deg, #f3f7f7, #c9d3d5 55%, #aebabd);
+  --metal-ink: #0a0d0e;
+  --metal-edge: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(0 0 0 / 0.35);
+  --room-light: rgb(176 200 205 / 0.13);
+  --grain: 0.35;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gap-relic-x: 2.5rem;
+    --gap-relic-y: 5rem;
+    --stagger: 5.5rem;
+  }
+}
+
+/* On touch there's no hovering to clear the glass, so it starts clearer. */
+@media (hover: none) {
+  :root {
+    --frost: 0.6;
+  }
+}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CaseNotice } from "@/components/case-notice";
 import { AlertRow } from "@/components/alert-row";
 import { localDate } from "@/lib/format";
 import { getAgingAlerts, getSettings } from "@/lib/queries";
@@ -20,7 +21,7 @@ export default async function AlertsPage() {
         </p>
       </header>
       {alerts.length === 0 ? (
-        <p className="py-12 page-title">Nothing is sitting too long.</p>
+        <CaseNotice title="Nothing is gathering dust."><p>Listings that sit too long show up here.</p></CaseNotice>
       ) : (
         <ul>{alerts.map((a) => <AlertRow key={a.listing_id} alert={a} />)}</ul>
       )}

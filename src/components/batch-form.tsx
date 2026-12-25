@@ -131,7 +131,7 @@ export function BatchForm({ brands }: { brands: string[] }) {
         <ImagePlus /> {photos.length ? "Add more photos" : "Choose photos"}
       </Button>
 
-      {error && <p role="alert" className="rounded-lg border border-foreground px-3 py-2 text-sm font-medium">{error}</p>}
+      {error && <p role="alert" className="warning text-sm font-medium">{error}</p>}
 
       {photos.length > 0 && (
         <Button type="button" size="lg" disabled={pending} onClick={save}>

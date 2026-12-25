@@ -3,11 +3,12 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Delta } from "@/components/delta";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createLot } from "@/lib/actions/business";
-import { localDate, money, shortDate, signedMoney } from "@/lib/format";
+import { localDate, money, shortDate } from "@/lib/format";
 
 export interface LotSummary {
   id: string;
@@ -69,7 +70,7 @@ export function LotsView({ lots }: { lots: LotSummary[] }) {
       </form>
 
       {lots.length === 0 ? (
-        <p className="text-muted-foreground">No lots yet.</p>
+        <p className="py-6 text-muted-foreground">No lots. Things bought together go here.</p>
       ) : (
         <ul>
           {lots.map((lot) => {
@@ -84,7 +85,7 @@ export function LotsView({ lots }: { lots: LotSummary[] }) {
                       {shortDate(lot.bought_at)} · {money(lot.total_cost_chf)} · {sold.length}/{lot.items.length} sold
                     </span>
                   </span>
-                  {sold.length > 0 && <span className="num shrink-0 text-sm">{signedMoney(profit)}</span>}
+                  {sold.length > 0 && <span className="num shrink-0 text-sm"><Delta value={profit} /></span>}
                 </Link>
               </li>
             );

@@ -304,7 +304,7 @@ export function ItemForm({ brands, platforms, defaultCurrency, item, comps = [],
       }}
     >
       {savedCount > 0 && (
-        <p role="status" className="num flex items-center gap-2 border border-foreground px-3 py-2 text-sm">
+        <p role="status" className="warning num flex items-center gap-2 text-sm">
           <CheckDraw key={savedCount} /> <span><Odometer value={savedCount} /> saved. Next item.</span>
         </p>
       )}
@@ -510,7 +510,7 @@ export function ItemForm({ brands, platforms, defaultCurrency, item, comps = [],
         </div>
       )}
 
-      {error && <p role="alert" className="border border-foreground px-3 py-2 text-sm font-medium">{error}</p>}
+      {error && <p role="alert" className="warning text-sm font-medium">{error}</p>}
 
       <div className="sticky-actions grid auto-cols-fr grid-flow-col gap-2 md:grid-flow-row">
         <Button type="submit" size="lg" disabled={pending}>
