@@ -5,12 +5,11 @@
   /* Type: one face for titles and brand names, one for everything you have to read. */
   --display: var(--font-display), "Times New Roman", serif;
   --data: var(--font-data), system-ui, sans-serif;
-  --title-size: clamp(3.25rem, 12vw, 5.75rem);
+  --title-size: clamp(2.625rem, 10vw, 4.25rem);
 
   /* Space */
   --gap-relic-x: 0.875rem;
-  --gap-relic-y: 2.75rem;
-  --stagger: 2.75rem;
+  --gap-relic-y: 2.25rem;
 
   /* Glass */
   --radius: 0.125rem;
@@ -94,8 +93,7 @@
 @media (min-width: 768px) {
   :root {
     --gap-relic-x: 2.5rem;
-    --gap-relic-y: 5rem;
-    --stagger: 5.5rem;
+    --gap-relic-y: 3.5rem;
   }
 }
 

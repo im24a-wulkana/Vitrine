@@ -117,30 +117,15 @@ li:is(:hover, :has(:focus-visible)) .ghost.frosted::after {
   background: radial-gradient(circle, rgb(236 242 242 / 0.92) 32%, rgb(236 242 242 / 0.5) 48%, transparent 68%);
 }
 
-/* Items stand a little off the grid. */
+/* Pieces stand in straight rows, with room around them. */
 .relics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap-relic-y) var(--gap-relic-x);
-  padding-bottom: var(--stagger);
-}
-.relics > li {
-  position: relative;
-}
-@media (max-width: 1023px) {
-  .relics > li:nth-child(even) {
-    top: var(--stagger);
-  }
 }
 @media (min-width: 1024px) {
   .relics {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .relics > li:nth-child(3n + 2) {
-    top: var(--stagger);
-  }
-  .relics > li:nth-child(3n) {
-    top: calc(var(--stagger) * 0.35);
   }
 }
 
@@ -271,94 +256,106 @@ li:is(:hover, :has(:focus-visible)) .ghost.frosted::after {
   color: var(--muted-foreground);
 }
 
-/* Login: the closed case --------------------------------------------------- */
+/* Login: a hall of closed cases ------------------------------------------- */
 .hall {
-  position: relative;
+  --case-h: min(62dvh, 40rem, 90vw);
+  --case-w: calc(var(--case-h) * 0.625);
+  --case-gap: clamp(0.75rem, 1.8vw, 1.75rem);
   display: grid;
   min-height: 100dvh;
+  align-content: center;
+  gap: clamp(1.25rem, 6dvh, 4rem);
   overflow: hidden;
+  padding-block: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-bottom));
   background: #070a0b;
   color: #e6eced;
 }
-/* The empty cases further down the hall. */
-.hall-dark {
-  position: absolute;
-  top: 17dvh;
-  width: 26vmin;
-  height: 50dvh;
-  border: 1px solid #1c2426;
-  background: linear-gradient(180deg, #11181a, #080b0c);
+/* One row running off both sides of the screen. The coat stands closest, the rest step back from it. */
+.hall-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--case-gap);
 }
-.shrine {
+.hall-case {
   position: relative;
-  width: min(72vw, 21rem, 46dvh);
-  aspect-ratio: 5 / 8;
+  width: calc(var(--case-w) * var(--step, 1));
+  height: calc(var(--case-h) * var(--step, 1));
+  flex-shrink: 0;
+  border: 1px solid;
+  border-color: #4c585c #1b2325 #1b2325 #2d383b;
+  background: #070a0b center / cover;
+  filter: brightness(calc(1 - var(--far) * 0.13));
 }
-/* What spills out of it. */
-.shrine::before {
-  content: "";
-  position: absolute;
-  inset: -45% -75%;
-  background: radial-gradient(closest-side, rgb(190 212 216 / 0.24), rgb(190 212 216 / 0.07) 55%, transparent);
-  animation: tube 7s 1 both;
-}
-.shrine::after {
+/* Light on the floor in front of each case. */
+.hall-case::after {
   content: "";
   position: absolute;
   inset: calc(100% + 1px) 0 auto;
-  height: 46%;
-  background: linear-gradient(180deg, rgb(206 222 225 / 0.3), transparent 85%);
+  height: 22%;
+  background: linear-gradient(180deg, rgb(176 200 205 / 0.08), transparent 85%);
   mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  pointer-events: none;
+}
+.hall-case[data-far="1"] {
+  --step: 0.82;
+}
+.hall-case[data-far="2"] {
+  --step: 0.67;
+}
+.hall-case[data-far="3"] {
+  --step: 0.55;
+}
+.hall-case[data-far="0"] {
   animation: tube 7s 1 both;
 }
-.shrine-case {
+/* A phone held upright shows the coat and half of each neighbour, so the rest is never loaded. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .hall-case:is([data-far="2"], [data-far="3"]) {
+    display: none;
+  }
+}
+.hall-glass {
   position: absolute;
   inset: 0;
-  animation: tube 7s 1 both;
+  background: center / cover;
+  transition: opacity 2200ms var(--settle) calc(var(--far) * 180ms);
 }
-.shrine-tube {
-  position: absolute;
-  inset: 1.6% 14% auto;
-  height: 3px;
-  background: #f6fadd;
-  box-shadow: 0 0 14px 3px rgb(234 244 186 / 0.75);
+/* Reaching for the way in clears the glass, from the coat outwards. */
+.hall:has(.cta:is(:hover, :focus-visible, :active, :disabled)) .hall-glass {
+  opacity: 0;
 }
-.shrine .shrine-case {
-  background:
-    linear-gradient(90deg, rgb(13 18 20 / 0.34), transparent 22%, transparent 78%, rgb(13 18 20 / 0.34)),
-    radial-gradient(95% 62% at 50% 0, #ffffff 0, #dbe4e5 30%, #93a1a4 68%, #3d494c 100%);
+.hall-door {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 62rem;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
 }
-.shrine-relic {
-  position: absolute;
-  inset: 9% 10% 8%;
-  width: 80%;
-  height: 83%;
+@media (min-width: 640px) {
+  .hall-door {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
 }
-.shrine-frost {
-  position: absolute;
-  inset: 0;
-  background: url("./materials/frost.webp") center / cover;
-  transition: opacity 2200ms var(--settle);
+/* Lined up with the outer edges of the three middle cases. */
+@media (min-width: 1024px) and (min-height: 640px) {
+  .hall-door {
+    max-width: calc(var(--case-w) * 2.64 + var(--case-gap) * 2);
+    padding-inline: 0;
+  }
 }
-.shrine-frost + .shrine-frost {
-  opacity: 0.45;
-  transform: scale(-1, 1);
-}
-/* Reaching for the way in warms the glass. */
-.hall:has(.cta:is(:hover, :focus-visible, :active, :disabled)) .shrine-frost {
-  opacity: 0.12;
-}
-.shrine-name {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 30% 0 9%;
-  background: linear-gradient(transparent, rgb(13 18 20 / 0.62) 62%, rgb(13 18 20 / 0.78));
-  color: #f3f8f8;
+.hall-name {
   font-family: var(--display);
-  font-size: clamp(3.5rem, 9.5dvh, 5.25rem);
-  font-weight: 200;
+  font-size: clamp(2.75rem, 8dvh, 4.5rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
   line-height: 1;
-  text-align: center;
 }
 /* One stutter as it comes on, then it holds. */
 @keyframes tube {
@@ -421,9 +418,7 @@ li:is(:hover, :has(:focus-visible)) .ghost.frosted::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shrine::before,
-  .shrine::after,
-  .shrine-case,
+  .hall-case[data-far="0"],
   .app-main > * {
     animation: none;
   }
@@ -432,7 +427,7 @@ li:is(:hover, :has(:focus-visible)) .ghost.frosted::after {
     opacity: 0.45;
   }
   .frosted::after,
-  .shrine-frost {
+  .hall-glass {
     transition: none;
   }
 }

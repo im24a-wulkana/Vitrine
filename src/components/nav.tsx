@@ -27,7 +27,7 @@ export function Nav({ alertCount }: { alertCount: number }) {
     <>
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col overflow-y-auto border-r p-5 md:flex">
-        <Link href="/closet" className="wordmark text-[2.75rem]">Vitrine</Link>
+        <Link href="/closet" className="wordmark text-[2.125rem]">Vitrine</Link>
         <nav aria-label="Main" className="mt-8 flex flex-col gap-1">
           {TABS.filter((t) => !t.primary).map((t) => (
             <Link key={t.href} href={t.href} aria-current={isActive(t) ? "page" : undefined} className={cn("nav-line flex h-10 items-center gap-3 px-2 text-muted-foreground hover:text-foreground", isActive(t) && "text-foreground")}>

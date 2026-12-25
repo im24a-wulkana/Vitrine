@@ -78,7 +78,7 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
       <div className="flex flex-col gap-8">
         <div className="placard">
           <h1>
-            <span className="brand block text-[2.5rem] leading-[0.95] font-light">{item.brand}</span>
+            <span className="brand block text-[2.125rem] leading-none">{item.brand}</span>
             <span className="mt-2 block text-lg leading-snug">{item.name}</span>
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">{statusLabel(item)}{isSampleItem(item) && ", sample"}</p>

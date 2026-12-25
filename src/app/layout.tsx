@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Familjen_Grotesk, Grenze_Gotisch } from "next/font/google";
+import { Antic_Didone, Familjen_Grotesk } from "next/font/google";
 import { KeyboardWatcher } from "@/components/phone-shell";
 import { ServiceWorker } from "@/components/service-worker";
 import { ROOM_COLOR } from "@/lib/theme";
 import "./globals.css";
 
-// Thin blackletter that still reads as plain words, for titles and brand names.
-const display = Grenze_Gotisch({ variable: "--font-display", subsets: ["latin", "latin-ext"] });
+// Thin and quiet, for titles and brand names.
+const display = Antic_Didone({ variable: "--font-display", weight: "400", subsets: ["latin"] });
 // Everything you have to read, with digits that line up.
 const data = Familjen_Grotesk({ variable: "--font-data", subsets: ["latin", "latin-ext"] });
 
