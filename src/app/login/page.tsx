@@ -6,6 +6,8 @@ import leather from "./cases/leather.webp";
 import scarf from "./cases/scarf.webp";
 import shirt from "./cases/shirt.webp";
 import trousers from "./cases/trousers.webp";
+import { loginStart } from "@/lib/email-login";
+import { EmailLogin } from "./email-login";
 import { LoginForm } from "./login-form";
 
 export const metadata = { title: "Sign in" };
@@ -23,8 +25,8 @@ const CASES = [
 const MIDDLE = 3;
 
 /** A curved front of closed cases, one piece in each. */
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
-  const { google } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
   return (
     <main className="hall">
       <div aria-hidden className="hall-row">
@@ -40,7 +42,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p className="mt-3 text-[#aab6b9]">Closed. You have the key.</p>
         </div>
         <div className="flex w-full flex-col gap-3 sm:max-w-[18rem]">
-          <LoginForm googleFailed={google === "failed"} />
+          <LoginForm googleFailed={params.google === "failed"} />
+          <EmailLogin {...loginStart(params)} />
           <a href="/demo" className="inline-flex min-h-11 items-center self-start text-sm text-[#aab6b9] underline underline-offset-4 hover:text-[#e6eced]">
             Look around without signing in
           </a>

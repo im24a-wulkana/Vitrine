@@ -258,7 +258,7 @@ li:is(:hover, :has(:focus-visible)) .ghost.frosted::after {
 
 /* Login: a hall of closed cases ------------------------------------------- */
 .hall {
-  --case-h: min(62dvh, 100dvh - 11.5rem, 40rem, 90vw);
+  --case-h: min(62dvh, 100dvh - 14.75rem, 40rem, 90vw);
   --case-w: calc(var(--case-h) * 0.625);
   --case-gap: clamp(0.625rem, 1.2vw, 1.25rem);
   display: grid;
@@ -269,6 +269,12 @@ li:is(:hover, :has(:focus-visible)) .ghost.frosted::after {
   padding-block: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-bottom));
   background: #070a0b;
   color: #e6eced;
+}
+/* Upright phones stack the name and the buttons, so a short screen gets a smaller coat. */
+@media (max-width: 639px) and (orientation: portrait) {
+  .hall {
+    --case-h: min(62dvh, 100dvh - 23.25rem, 90vw);
+  }
 }
 /* One row running off both sides of the screen. The coat stands closest, the rest step back and turn in towards you. */
 .hall-row {

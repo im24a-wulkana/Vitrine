@@ -33,7 +33,7 @@ Safe to run again. It only applies what's new.
 
 ### 3. Sign in
 
-There's nothing to set up per person. The first Google sign-in creates that person's account. To load sample data into one, sign in once, set `SEED_USER_EMAIL`, then run `npm run seed`.
+There's nothing to set up per person. The first sign-in creates that person's account. To load sample data into one, sign in once, set `SEED_USER_EMAIL`, then run `npm run seed`.
 
 ### 4. Start the app
 
@@ -56,7 +56,9 @@ The login page links to a demo that anyone can open without signing in. It's a s
 
 ## Who can get in
 
-Anyone with a Google account. Their first sign-in creates a private account, with its own settings, items and photos. Google is the only sign-in method: email and password are turned off in Neon Auth, and the app's auth route only passes on Google sign-in and sign-out.
+Anyone with a Google account or an email address. Their first sign-in creates a private account, with its own settings, items and photos. The app's auth route only passes on the requests the login page makes.
+
+Email sign-up needs these Neon Auth settings: sign-up and sign-in with email on, verification required, and verification code as the method. The code has six digits and works for five minutes. Forgotten passwords are reset through an emailed link, which works for an hour. Neon's shared sender has sending limits, so add your own SMTP provider if many people join.
 
 Sign-in uses Neon's shared Google app, so Google's consent screen shows Neon's name rather than Vitrine's. To show your own, create a Google OAuth client with the redirect URI `{NEON_AUTH_BASE_URL}/callback/google` and add it under Auth in Neon.
 
